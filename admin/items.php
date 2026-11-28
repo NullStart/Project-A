@@ -7,6 +7,7 @@
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/admin.php';
 require_once __DIR__ . '/../includes/assets.php';
+require_once __DIR__ . '/../includes/admin_layout.php';
 
 requireLogin($conn, '../login.html');
 requireAdmin($conn);
@@ -16,24 +17,17 @@ $sql = "SELECT *
         ORDER BY id";
 
 $result = mysqli_query($conn, $sql);
+renderAdminHeader('Item Management', 'items');
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Item Management</title>
-</head>
 <body>
-
-    <h1>Item Management</h1>
-
     <p>
         <a href="edit_item.php">Create Item</a> |
         <a href="index.php">Back to Admin Panel</a>
     </p>
 
-    <table border="1" cellpadding="5">
+    <div class="table-container">
+    <table>
         <tr>
             <th>ID</th>
             <th>Icon</th>
@@ -85,7 +79,7 @@ $result = mysqli_query($conn, $sql);
             </tr>
         <?php } ?>
 
-    </table>
+        </table>
+    </div>
 
-</body>
-</html>
+<?php renderAdminFooter(); ?>

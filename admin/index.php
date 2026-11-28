@@ -1,48 +1,106 @@
 <?php
 /**
- * serves as the entry point of the administration panel.
- * provides access to game content management pages.
+ * displays the administration dashboard.
+ * provides centralized access to game content, player management,
+ * data synchronization, and administrator operation history.
  */
 
 require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/admin.php';
+require_once __DIR__ . '/../includes/admin_layout.php';
 
 requireLogin($conn, '../login.html');
 requireAdmin($conn);
+
+$sections = [
+    'Game Content' => [
+        [
+            'title' => 'Item Management',
+            'description' => 'Create and modify items, equipment, and consumables.',
+            'link' => 'items.php'
+        ],
+        [
+            'title' => 'Monster Management',
+            'description' => 'Manage monster attributes, sprites, drops, and skills.',
+            'link' => 'monsters.php'
+        ],
+        [
+            'title' => 'Zone Management',
+            'description' => 'Configure zones, encounters, and monster spawn weights.',
+            'link' => 'zones.php'
+        ],
+        [
+            'title' => 'Skill Management',
+            'description' => 'Create and modify combat skills and skill icons.',
+            'link' => 'skills.php'
+        ],
+        [
+            'title' => 'Class Management',
+            'description' => 'View character classes and configure skill assignments.',
+            'link' => 'classes.php'
+        ]
+    ],
+
+    'Player Management' => [
+        [
+            'title' => 'Player Management',
+            'description' => 'Search characters, inspect inventories, and grant items.',
+            'link' => 'players.php'
+        ]
+    ],
+
+    'Administration' => [
+        [
+            'title' => 'Game Data',
+            'description' => 'Export game definitions and refresh the database from CSV files.',
+            'link' => 'data.php'
+        ],
+        [
+            'title' => 'Administrator Logs',
+            'description' => 'Review recorded administrator operations.',
+            'link' => 'logs.php'
+        ]
+    ]
+];
+
+renderAdminHeader('Dashboard', 'dashboard');
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Admin Panel</title>
-</head>
-<body>
+<div class="dashboard-welcome">
 
-    <h1>Admin Panel</h1>
+    <h2>
+        Welcome, <?php echo htmlspecialchars($_SESSION['username'] ?? 'Administrator'); ?>
+    </h2>
 
-    <p>Welcome, <?php echo htmlspecialchars($_SESSION['username']); ?>.</p>
+    <p>Manage game content and player data from the administration panel.</p>
 
-    <h2>Game Content</h2>
+</div>
 
-    <ul>
-        <li><a href="items.php">Item Management</a></li>
-        <li>Monster Management (TODO)</li>
-        <li>Spawn Management (TODO)</li>
-        <li>Drop Management (TODO)</li>
-    </ul>
+<?php foreach ($sections as $heading => $cards){ ?>
 
-    <h2>Player Management</h2>
-    
-    <ul>
-        <li><a href="data.php">Data Management</a></li>
-    </ul>
+    <h2><?php echo htmlspecialchars($heading); ?></h2>
 
-    <ul>
-        <li>Inventory Management (TODO)</li>
-    </ul>
+    <div class="dashboard-grid">
 
-    <a href="../character.php">Back to Game</a>
+        <?php foreach ($cards as $card){ ?>
 
-</body>
-</html>
+            <a class="dashboard-card"
+               href="<?php echo htmlspecialchars($card['link']); ?>">
+
+                <span class="card-category">
+                    <?php echo htmlspecialchars($heading); ?>
+                </span>
+
+                <h3><?php echo htmlspecialchars($card['title']); ?></h3>
+
+                <p><?php echo htmlspecialchars($card['description']); ?></p>
+
+            </a>
+
+        <?php } ?>
+
+    </div>
+
+<?php } ?>
+
+<?php renderAdminFooter(); ?>

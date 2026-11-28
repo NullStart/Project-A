@@ -81,3 +81,438 @@ function exportGameData($conn){
 
     return $counts;
 }
+function getGameDataKeys(){
+    return [
+        'classes' => ['id'],
+        'items' => ['id'],
+        'zones' => ['id'],
+        'monsters' => ['id'],
+        'zone_monsters' => ['zone_id', 'monster_id'],
+        'monster_drops' => ['monster_id', 'item_id'],
+        'skills' => ['id'],
+        'class_skills' => ['class_id', 'skill_id'],
+        'monster_skills' => ['monster_id', 'skill_id']
+    ];
+}
+
+function getRelationshipTables(){
+    return [
+        'zone_monsters',
+        'monster_drops',
+        'class_skills',
+        'monster_skills'
+    ];
+}
+
+/**
+ * builds a comparison key from the primary key values of a data row.
+ * supports both single-column and composite primary keys.
+ */
+function buildGameDataKey($row, $keys){
+    $values = [];
+
+    foreach ($keys as $column){
+        $value = filter_var(
+            $row[$column] ?? '',
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+
+        if ($value === false){
+            throw new RuntimeException('Invalid primary key: ' . $column);
+        }
+
+        $values[] = (string)$value;
+    }
+
+    return implode(':', $values);
+}
+
+/**
+ * removes relationship records that no longer exist in the CSV data.
+ * only explicitly allowed relationship tables can be synchronized
+ * using deletion operations.
+ *
+ * @param mysqli $conn database connection
+ * @param string $table relationship table name
+ * @param array $rows validated CSV data
+ * @return int number of deleted records
+ */
+function deleteMissingRelationships($conn, $table, $rows){
+    // restrict deletion to relationship tables
+    if (!in_array($table, getRelationshipTables(), true)){
+        throw new RuntimeException('Deletion is not allowed for this table.');
+    }
+
+    $keys = getGameDataKeys()[$table];
+
+    // build a set of existing CSV keys
+    $csv_keys = [];
+
+    foreach ($rows as $row){
+        $key = buildGameDataKey($row, $keys);
+        $csv_keys[$key] = true;
+    }
+
+    // load current database keys
+    $columns = implode(', ', $keys);
+
+    $sql = "SELECT $columns
+            FROM $table
+            FOR UPDATE";
+
+    $result = mysqli_query($conn, $sql);
+
+    $missing_rows = [];
+
+    // identify relationships missing from the CSV
+    while ($row = mysqli_fetch_assoc($result)){
+        $key = buildGameDataKey($row, $keys);
+
+        if (!isset($csv_keys[$key])){
+            $missing_rows[] = $row;
+        }
+    }
+
+    mysqli_free_result($result);
+
+    if (empty($missing_rows)){
+        return 0;
+    }
+
+    // prepare deletion statement
+    $conditions = [];
+
+    foreach ($keys as $column){
+        $conditions[] = "$column = ?";
+    }
+
+    $where = implode(' AND ', $conditions);
+
+    $sql = "DELETE FROM $table
+            WHERE $where";
+
+    $stmt = mysqli_prepare($conn, $sql);
+
+    $deleted = 0;
+
+    // delete outdated relationships
+    foreach ($missing_rows as $row){
+        $values = [];
+
+        foreach ($keys as $column){
+            $values[] = $row[$column];
+        }
+
+        mysqli_stmt_execute($stmt, $values);
+
+        $deleted += mysqli_stmt_affected_rows($stmt);
+    }
+
+    mysqli_stmt_close($stmt);
+
+    return $deleted;
+}
+
+/**
+ * reads and validates CSV records before database synchronization.
+ * checks column names, record length, and required values.
+ *
+ * @param mysqli $conn database connection
+ * @param string $table game data table
+ * @return array validated CSV records
+ */
+function readGameCSV($conn, $table){
+    $path = __DIR__ . '/../data/' . $table . '.csv';
+
+    $nullable_columns = [
+        'description',
+        'equip_slot',
+        'icon',
+        'sprite'
+    ];
+
+    $text_columns = [
+        'name',
+        'description',
+        'equip_slot',
+        'effect_type',
+        'target_type',
+        'icon',
+        'sprite'
+    ];
+
+    // read actual database columns
+    $result = mysqli_query($conn, "SELECT * FROM `$table` LIMIT 0");
+
+    $columns = [];
+
+    foreach (mysqli_fetch_fields($result) as $field){
+        $columns[] = $field->name;
+    }
+
+    mysqli_free_result($result);
+
+    // open CSV file
+    $file = fopen($path, 'r');
+
+    if ($file === false){
+        throw new RuntimeException("Cannot open $table.csv");
+    }
+
+    try {
+        $header = fgetcsv($file, 0, ',', '"', '');
+
+        if ($header === false || $header === [null]){
+            throw new RuntimeException("Missing header in $table.csv");
+        }
+
+        $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', $header[0]);
+        $header = array_map('trim', $header);
+
+        // verify CSV columns against database columns
+        $expected = $columns;
+        $actual = $header;
+
+        sort($expected);
+        sort($actual);
+
+        if ($expected !== $actual){
+            throw new RuntimeException("Column mismatch in $table.csv");
+        }
+
+        $rows = [];
+        $record = 1;
+
+        // read CSV records
+        while (($row = fgetcsv($file, 0, ',', '"', '')) !== false){
+            $record++;
+
+            if ($row === [null]){
+                continue;
+            }
+
+            if (count($row) !== count($header)){
+                throw new RuntimeException("Wrong column count in $table.csv, record $record");
+            }
+
+            $values = [];
+
+            foreach ($header as $i => $column){
+                $value = trim($row[$i]);
+
+                // handle nullable values
+                if ($value === ''){
+                    if (in_array($column, $nullable_columns, true)){
+                        $values[$column] = null;
+                        continue;
+                    }
+
+                    throw new RuntimeException("Empty $column in $table.csv, record $record");
+                }
+
+                // validate numeric values
+                if (!in_array($column, $text_columns, true)){
+                    if (!preg_match('/^-?\d+(\.\d+)?$/D', $value)){
+                        throw new RuntimeException("Invalid $column in $table.csv, record $record");
+                    }
+                }
+
+                // validate image resource names
+                if ($column === 'icon' || $column === 'sprite'){
+                    if (!preg_match('/^[a-zA-Z0-9_-]+$/D', $value)){
+                        throw new RuntimeException("Invalid image name in $table.csv, record $record");
+                    }
+                }
+
+                $values[$column] = $value;
+            }
+
+            $rows[] = $values;
+        }
+
+        return $rows;
+    }
+    finally {
+        fclose($file);
+    }
+}
+
+/**
+ * inserts or updates a game definition using its primary key.
+ * preserves existing record IDs and foreign key relationships.
+ *
+ * @param mysqli $conn database connection
+ * @param string $table game data table
+ * @param array $row CSV record
+ * @param array $keys primary key columns
+ * @return string synchronization result
+ */
+function saveGameDataRow($conn, $table, $row, $keys){
+    $conditions = [];
+    $key_values = [];
+
+    foreach ($keys as $key){
+        if (!preg_match('/^[1-9]\d*$/D', $row[$key])){
+            throw new RuntimeException("Invalid primary key in $table");
+        }
+
+        $conditions[] = "`$key` = ?";
+        $key_values[] = $row[$key];
+    }
+
+    $where = implode(" AND ", $conditions);
+
+    // check existing record
+    $sql = "SELECT *
+            FROM `$table`
+            WHERE $where
+            FOR UPDATE";
+
+    $stmt = mysqli_prepare($conn, $sql);
+
+    mysqli_stmt_execute($stmt, $key_values);
+
+    $result = mysqli_stmt_get_result($stmt);
+    $existing = mysqli_fetch_assoc($result);
+
+    mysqli_stmt_close($stmt);
+
+    // insert new record
+    if (!$existing){
+        $columns = implode('`, `', array_keys($row));
+        $placeholders = implode(', ', array_fill(0, count($row), '?'));
+
+        $sql = "INSERT INTO `$table` (`$columns`)
+                VALUES ($placeholders)";
+
+        $stmt = mysqli_prepare($conn, $sql);
+
+        mysqli_stmt_execute($stmt, array_values($row));
+        mysqli_stmt_close($stmt);
+
+        return 'inserted';
+    }
+
+    // prevent changes to existing item types and equipment slots
+    if ($table === 'items'){
+        if ((string)$existing['type_id'] !== (string)$row['type_id'] ||
+            $existing['equip_slot'] !== $row['equip_slot']){
+
+            throw new RuntimeException("Cannot change item type or slot for item " . $row['id']);
+        }
+    }
+
+    // build update values
+    $updates = [];
+    $values = [];
+
+    foreach ($row as $column => $value){
+        if (in_array($column, $keys, true)){
+            continue;
+        }
+
+        $updates[] = "`$column` = ?";
+        $values[] = $value;
+    }
+
+    $set = implode(', ', $updates);
+    $values = array_merge($values, $key_values);
+
+    // update existing record
+    $sql = "UPDATE `$table`
+            SET $set
+            WHERE $where";
+
+    $stmt = mysqli_prepare($conn, $sql);
+
+    mysqli_stmt_execute($stmt, $values);
+
+    $affected = mysqli_stmt_affected_rows($stmt);
+
+    mysqli_stmt_close($stmt);
+
+    if ($affected > 0){
+        return 'updated';
+    }
+
+    return 'unchanged';
+}
+
+/**
+ * synchronizes CSV game definitions with the database.
+ * rolls back all database changes if any record fails.
+ *
+ * @param mysqli $conn database connection
+ * @return array synchronization statistics
+ */
+function refreshGameData($conn){
+    $tables = getGameDataTables();
+    $keys = getGameDataKeys();
+
+    $data = [];
+    $counts = [];
+
+    // validate all CSV files before modifying the database
+    foreach ($tables as $table){
+        $data[$table] = readGameCSV($conn, $table);
+        $seen = [];
+
+        foreach ($data[$table] as $row){
+            $key_values = [];
+
+            foreach ($keys[$table] as $key){
+                if (!preg_match('/^[1-9]\d*$/D', $row[$key])){
+                    throw new RuntimeException("Invalid primary key in $table.csv");
+                }
+
+                $key_values[] = $row[$key];
+            }
+
+            $record_key = implode(':', $key_values);
+
+            if (isset($seen[$record_key])){
+                throw new RuntimeException("Duplicate primary key in $table.csv: $record_key");
+            }
+
+            $seen[$record_key] = true;
+        }
+    }
+
+    mysqli_begin_transaction($conn);
+
+    try {
+        foreach ($tables as $table){
+            $counts[$table] = [
+                'inserted' => 0,
+                'updated' => 0,
+                'unchanged' => 0,
+                'deleted' => 0
+            ];
+
+            foreach ($data[$table] as $row){
+                $status = saveGameDataRow($conn, $table, $row, $keys[$table]);
+
+                $counts[$table][$status]++;
+            }
+        }
+
+        // synchronize deleted relationships
+        foreach (getRelationshipTables() as $table){
+            $counts[$table]['deleted'] = deleteMissingRelationships(
+                $conn,
+                $table,
+                $data[$table]
+            );
+        }
+
+        mysqli_commit($conn);
+
+        return $counts;
+    }
+    catch (Throwable $e){
+        mysqli_rollback($conn);
+
+        throw $e;
+    }
+}

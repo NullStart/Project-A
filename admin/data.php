@@ -13,17 +13,10 @@ requireAdmin($conn);
 if (empty($_SESSION['admin_data_token'])){
     $_SESSION['admin_data_token'] = bin2hex(random_bytes(32));
 }
+
+require_once __DIR__ . '/../includes/admin_layout.php';
+renderAdminHeader('Data Management', 'data', '../');
 ?>
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Data Management</title>
-</head>
-<body>
-
-    <h1>Data Management</h1>
 
     <h2>Export Game Data</h2>
 
@@ -42,13 +35,31 @@ if (empty($_SESSION['admin_data_token'])){
 
     <h2>Refresh Database</h2>
 
-    <p>Load game definitions from CSV files into the database.</p>
+    <p>
+    Refresh game data from the CSV files.
+    Existing game definitions will be inserted or updated.
+    Outdated relationship records will be removed.
+    Player data will not be modified.
+    </p>
 
-    <button>Refresh Database</button>
+    <form action="actions/refresh_data.php" method="POST">
+        <input type="hidden" name="csrf_token"
+            value="<?php echo htmlspecialchars($_SESSION['admin_data_token']); ?>">
+
+        <label>
+            <input type="checkbox" name="confirm" value="1" required>
+            I understand that game data will be updated and
+            relationship records missing from the CSV files
+            will be deleted.
+        </label>
+
+        <br><br>
+
+        <button type="submit">Refresh Database</button>
+    </form>
 
     <hr>
 
     <a href="index.php">Back to Admin Panel</a>
 
-</body>
-</html>
+<?php renderAdminFooter(); ?>

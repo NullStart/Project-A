@@ -1,6 +1,7 @@
 -- project-A v0.0.1
 -- this is a database structure for the idle adventure game
 -- stores accounts, characters, game data, and adventure progress
+-- TODO: Add new attributes to the skills: Skill 0 represents Novice 1, Warrior 2, Archer 3, Mage 4, Skirmisher 9, Monster 10.
 
 CREATE DATABASE IF NOT EXISTS project_demo;
 
@@ -354,4 +355,23 @@ CREATE TABLE adventure_state (
     CHECK (status IN ('idle', 'active', 'dead')),
     CHECK (total_kills >= 0),
     CHECK (total_battles >= 0)
+);
+
+-- administrator operation history
+-- stores administrative changes separately from game definitions
+
+CREATE TABLE IF NOT EXISTS admin_logs (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT,
+    admin_id INT NOT NULL,
+    action VARCHAR(50) NOT NULL,
+    target_type VARCHAR(50) NOT NULL,
+    target_id INT DEFAULT NULL,
+    old_data JSON DEFAULT NULL,
+    new_data JSON DEFAULT NULL,
+    reason VARCHAR(255) DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    INDEX (admin_id),
+    INDEX (target_type, target_id),
+    INDEX (created_at)
 );

@@ -35,23 +35,17 @@ catch (Throwable $e){
 
     exit('Unable to synchronize game data. <a href="../data.php">Go Back</a>');
 }
+
+require_once __DIR__ . '/../../includes/admin_layout.php';
+renderAdminHeader('Export Game Data', 'data', '../../');
 ?>
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Export Game Data</title>
-</head>
-<body>
-
-    <h1>Export Game Data</h1>
 
     <p>Game data exported successfully.</p>
     <p>CSV files updated successfully.</p>
     <p>seed.sql generated successfully.</p>
 
-    <table border="1" cellpadding="5">
+    <div class="table-container">
+<table>
         <tr>
             <th>Table</th>
             <th>Exported Records</th>
@@ -65,8 +59,8 @@ catch (Throwable $e){
         <?php } ?>
 
     </table>
+</div>
 
     <p><a href="../data.php">Back to Data Management</a></p>
 
-</body>
-</html>
+<?php renderAdminFooter(); ?>
