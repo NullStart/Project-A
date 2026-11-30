@@ -14,7 +14,11 @@ function getGameDataTables(){
         'monster_drops',
         'skills',
         'class_skills',
-        'monster_skills'
+        'monster_skills',
+        'world_maps',
+        'map_nodes',
+        'npcs',
+        'town_npcs'
     ];
 }
 
@@ -91,7 +95,11 @@ function getGameDataKeys(){
         'monster_drops' => ['monster_id', 'item_id'],
         'skills' => ['id'],
         'class_skills' => ['class_id', 'skill_id'],
-        'monster_skills' => ['monster_id', 'skill_id']
+        'monster_skills' => ['monster_id', 'skill_id'],
+        'world_maps' => ['id'],
+        'map_nodes' => ['id'],
+        'npcs' => ['id'],
+        'town_npcs' => ['node_id', 'npc_id']
     ];
 }
 
@@ -100,7 +108,8 @@ function getRelationshipTables(){
         'zone_monsters',
         'monster_drops',
         'class_skills',
-        'monster_skills'
+        'monster_skills',
+        'town_npcs'
     ];
 }
 
@@ -229,7 +238,8 @@ function readGameCSV($conn, $table){
         'description',
         'equip_slot',
         'icon',
-        'sprite'
+        'sprite',
+        'zone_id'
     ];
 
     $text_columns = [
@@ -239,7 +249,8 @@ function readGameCSV($conn, $table){
         'effect_type',
         'target_type',
         'icon',
-        'sprite'
+        'sprite',
+        'image'
     ];
 
     // read actual database columns
@@ -319,7 +330,7 @@ function readGameCSV($conn, $table){
                 }
 
                 // validate image resource names
-                if ($column === 'icon' || $column === 'sprite'){
+                if ($column === 'icon' || $column === 'sprite' || $column === 'image'){
                     if (!preg_match('/^[a-zA-Z0-9_-]+$/D', $value)){
                         throw new RuntimeException("Invalid image name in $table.csv, record $record");
                     }

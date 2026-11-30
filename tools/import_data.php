@@ -63,7 +63,11 @@ function generateSeed(){
         'monster_drops',
         'skills',
         'class_skills',
-        'monster_skills'
+        'monster_skills',
+            'world_maps',
+            'map_nodes',
+            'npcs',
+            'town_npcs'
     ];
 
     $text_columns = [
@@ -73,14 +77,16 @@ function generateSeed(){
         'effect_type',
         'target_type',
         'icon',
-        'sprite'
+        'sprite',
+        'image'
     ];
 
     $nullable_columns = [
         'description',
         'equip_slot',
         'icon',
-        'sprite'
+        'sprite',
+        'zone_id'
     ];
 
     $counts = [];

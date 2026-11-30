@@ -91,7 +91,7 @@ if ($selected_node && $selected_node['node_type'] == 2){
 }
 
 $is_field = $selected_node && $selected_node['node_type'] == 2 && $selected_zone;
-$can_enter = $is_field && $character['level'] >= $selected_zone['required_level'] && !empty($monsters);
+$can_enter = $is_field && !empty($monsters);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -169,7 +169,7 @@ $can_enter = $is_field && $character['level'] >= $selected_zone['required_level'
                     <p><?php echo htmlspecialchars($selected_node['description'] ?? ''); ?></p>
                     <?php if ($is_field){ ?>
                         <p>Type: Hunting Field</p>
-                        <p>Required Level: <?php echo $selected_zone['required_level']; ?></p>
+                        <p>Recommended Level: <?php echo $selected_zone['required_level']; ?></p>
                         <hr>
                         <h3>Monsters</h3>
                         <?php if (empty($monsters)){ ?>
@@ -239,9 +239,7 @@ $can_enter = $is_field && $character['level'] >= $selected_zone['required_level'
                         <input type="hidden" name="zone_id" value="<?php echo $selected_zone['id']; ?>">
                         <button type="submit" <?php if (!$can_enter){ echo 'disabled'; } ?>>Enter Battle</button>
                     </form>
-                    <?php if ($character['level'] < $selected_zone['required_level']){ ?>
-                        <p>Character level is too low.</p>
-                    <?php } elseif (empty($monsters)){ ?>
+                    <?php if (empty($monsters)){ ?>
                         <p>No monsters available.</p>
                     <?php } ?>
                 </div>

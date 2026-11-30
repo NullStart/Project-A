@@ -164,9 +164,6 @@ $csrf_token = $_SESSION['csrf_token'];
 
                     <?php if ($character['level'] >= $zone['required_level']) { ?>
 
-                        <option value="<?php echo $zone['id']; ?>">
-                            <?php echo htmlspecialchars($zone['name']); ?>
-                        </option>
 
                     <?php } ?>
 

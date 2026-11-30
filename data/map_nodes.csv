@@ -1,8 +1,8 @@
 id,world_map_id,name,node_type,zone_id,pos_x,pos_y,description
 1,1,Amherst,1,,46.80,49.40,A small town on Maple Island.
 2,1,Southperry,1,,61.90,66.70,A harbor town on Maple Island.
-3,1,Mushroom Village,2,1,30.40,30.50,A beginner hunting field.
-4,1,Forest Trail,2,2,32.10,43.70,A trail through the forest.
-5,1,Amherst Outskirts,2,3,53.10,54.30,A field near Amherst.
-6,1,Southperry Trail,2,4,58.30,59.60,A trail leading to Southperry.
-7,1,Southperry Harbor,2,5,69.90,68.60,A hunting field near the harbor.
+3,1,Mushroom Garden,2,1,30.40,30.50,Recommended level: 1.
+4,1,Forest Trail,2,2,32.10,43.70,Recommended level: 3.
+5,1,Rocky Path,2,3,53.10,54.30,Recommended level: 5.
+6,1,South Coast,2,4,58.30,59.60,Recommended level: 7.
+7,1,Port,1,,69.90,68.60,The port of Southperry.

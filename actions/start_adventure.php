@@ -42,12 +42,6 @@ try {
         throw new RuntimeException('Invalid zone');
     }
 
-    if ($character['level'] < $zone['required_level']) {
-        throw new RuntimeException(
-            'Character level is too low!'
-        );
-    }
-
     $monsters = getZoneMonsters($conn, $zone_id);
 
     if (empty($monsters)) {
