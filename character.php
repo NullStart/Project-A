@@ -90,7 +90,7 @@ $result = mysqli_stmt_get_result($stmt);
                     MP: <?php echo $character['current_mp']; ?>
                 </p>
 
-                <form action="adventure.php" method="GET">
+                <form action="world_map.php" method="GET">
 
                     <input type="hidden" name="character_id"
                            value="<?php echo $character['id']; ?>">

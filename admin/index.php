@@ -80,26 +80,16 @@ renderAdminHeader('Dashboard', 'dashboard');
 
     <h2><?php echo htmlspecialchars($heading); ?></h2>
 
-    <div class="dashboard-grid">
-
+    <ul>
         <?php foreach ($cards as $card){ ?>
-
-            <a class="dashboard-card"
-               href="<?php echo htmlspecialchars($card['link']); ?>">
-
-                <span class="card-category">
-                    <?php echo htmlspecialchars($heading); ?>
-                </span>
-
-                <h3><?php echo htmlspecialchars($card['title']); ?></h3>
-
-                <p><?php echo htmlspecialchars($card['description']); ?></p>
-
-            </a>
-
+            <li>
+                <a href="<?php echo htmlspecialchars($card['link']); ?>">
+                    <?php echo htmlspecialchars($card['title']); ?>
+                </a>
+                — <?php echo htmlspecialchars($card['description']); ?>
+            </li>
         <?php } ?>
-
-    </div>
+    </ul>
 
 <?php } ?>
 

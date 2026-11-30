@@ -128,6 +128,8 @@ try {
     $cooldown = readSkillDecimal('cooldown', 0, 9999.99, 2);
     $cast_time = readSkillDecimal('cast_time', 0, 9999.99, 2);
     $mp_cost = readSkillInteger('mp_cost');
+    $power_growth = readSkillDecimal('power_growth', 0, 9999.9999, 4);
+    $max_level = readSkillInteger('max_level', 1);
 
     mysqli_begin_transaction($conn);
     $transaction_started = true;
@@ -195,6 +197,8 @@ try {
         $effect_type,
         $target_type,
         $power,
+        $power_growth,
+        $max_level,
         $cooldown,
         $cast_time,
         $mp_cost,
@@ -210,12 +214,14 @@ try {
                     effect_type,
                     target_type,
                     power,
+                    power_growth,
+                    max_level,
                     cooldown,
                     cast_time,
                     mp_cost,
                     id
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
     }
     else {
         // update skill definition
@@ -226,6 +232,8 @@ try {
                     effect_type = ?,
                     target_type = ?,
                     power = ?,
+                    power_growth = ?,
+                    max_level = ?,
                     cooldown = ?,
                     cast_time = ?,
                     mp_cost = ?

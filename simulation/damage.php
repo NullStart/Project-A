@@ -39,7 +39,7 @@ function calculateDamage($attack, $defense, $power, $critical, $crit_damage){
     if ($damage < 1) {
         $damage = 1;
     }
-    return (int) $damage;
+    return (int) min($damage, 2147483647);
 }
 
 function normalAttack($attacker, $target){
@@ -96,7 +96,7 @@ function applyRecovery($current, $maximum, $recovery){
 }
 
 function calculateRecovery($maximum, $power){
-    return (int) floor($maximum * $power);
+    return (int) min($maximum, floor($maximum * $power));
 }
 
 

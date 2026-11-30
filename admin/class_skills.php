@@ -92,7 +92,7 @@ renderAdminHeader('Manage Class Skills', 'classes', '../');
 
     <?php if (isset($_GET['saved']) && $_GET['saved'] === '1'){ ?>
 
-        <p style="color: green;">
+        <p class="status-message">
             Class skill settings saved successfully.
         </p>
 
@@ -110,6 +110,8 @@ renderAdminHeader('Manage Class Skills', 'classes', '../');
     </p>
 
     <p>Set the required level to 0 to remove a skill from this class.</p>
+
+    <p>Displayed assignment status and count reflect saved settings. Save to update them.</p>
 
     <form action="actions/save_class_skills.php" method="POST">
 
@@ -192,12 +194,9 @@ renderAdminHeader('Manage Class Skills', 'classes', '../');
         </table>
 </div>
 
-        <p id="skill_warning" style="color: red;" hidden>
-            Please check the required skill levels.
-        </p>
 
         <p>
-            <button type="submit" id="save_button">
+            <button type="submit">
                 Save Class Skills
             </button>
 
@@ -205,7 +204,5 @@ renderAdminHeader('Manage Class Skills', 'classes', '../');
         </p>
 
     </form>
-
-    <script src="js/class_skills.js"></script>
 
 <?php renderAdminFooter(); ?>

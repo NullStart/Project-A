@@ -100,7 +100,7 @@ renderAdminHeader('Manage Monster Skills', 'monsters', '../');
 
     <?php if (isset($_GET['saved']) && $_GET['saved'] === '1'){ ?>
 
-        <p style="color: green;">
+        <p class="status-message">
             Monster skill settings saved successfully.
         </p>
 
@@ -130,6 +130,8 @@ renderAdminHeader('Manage Monster Skills', 'monsters', '../');
     <p>Set a skill weight to 0 to remove it from this monster.</p>
 
     <p>Weight shares are calculated among assigned skills only.</p>
+
+    <p>Displayed totals and shares reflect saved settings. Save to update them.</p>
 
     <form action="actions/save_monster_skills.php" method="POST">
 
@@ -204,7 +206,7 @@ renderAdminHeader('Manage Monster Skills', 'monsters', '../');
 
                         <?php if ($skill['mp_cost'] > $monster['max_mp']){ ?>
 
-                            <span style="color: red;"
+                            <span class="status-message"
                                   title="Skill MP cost exceeds monster maximum MP.">
                                 !
                             </span>
@@ -235,12 +237,9 @@ renderAdminHeader('Manage Monster Skills', 'monsters', '../');
         </table>
 </div>
 
-        <p id="skill_warning" style="color: red;" hidden>
-            Please check the skill weights.
-        </p>
 
         <p>
-            <button type="submit" id="save_button">
+            <button type="submit">
                 Save Monster Skills
             </button>
 
@@ -248,7 +247,5 @@ renderAdminHeader('Manage Monster Skills', 'monsters', '../');
         </p>
 
     </form>
-
-    <script src="js/monster_skills.js"></script>
 
 <?php renderAdminFooter(); ?>

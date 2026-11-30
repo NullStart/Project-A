@@ -55,6 +55,8 @@ renderAdminHeader('Skill Management', 'skills', '../');
                 <th>Effect Type</th>
                 <th>Target Type</th>
                 <th>Power</th>
+                <th>Power Growth</th>
+                <th>Max Level</th>
                 <th>Cooldown</th>
                 <th>Cast Time</th>
                 <th>MP Cost</th>
@@ -89,6 +91,12 @@ renderAdminHeader('Skill Management', 'skills', '../');
 
                 <td>
                     <?php echo number_format($skill['power'] * 100, 2); ?>%
+                </td>
+                <td>
+                    <?php echo number_format($skill['power_growth'] * 100, 2); ?>%
+                </td>
+                <td>
+                    <?php echo $skill['max_level']; ?>
                 </td>
 
                 <td>

@@ -91,7 +91,7 @@ renderAdminHeader('Manage Zone Monsters', 'zones', '../');
     <h2><?php echo htmlspecialchars($zone['name']); ?></h2>
     <?php if (isset($_GET['saved']) && $_GET['saved'] === '1'){ ?>
 
-    <p style="color: green;">
+    <p class="status-message">
         Spawn settings saved successfully.
     </p>
 
@@ -121,7 +121,9 @@ renderAdminHeader('Manage Zone Monsters', 'zones', '../');
         <span id="total_weight"><?php echo $total_weight; ?></span>
     </p>
 
-    <p>Set a monster's weight to 0 to remove it from this zone.</p>
+    <p>Set a monster's weight to 0 to remove it from this zone. At least one weight must be positive.</p>
+
+    <p>Displayed totals and shares reflect saved settings. Save to update them.</p>
 
     <form action="actions/save_zone_monsters.php" method="POST">
 
@@ -190,14 +192,9 @@ renderAdminHeader('Manage Zone Monsters', 'zones', '../');
         </table>
 </div>
 
-        <p id="spawn_warning" style="color: red;"
-           <?php echo $total_weight > 0 ? 'hidden' : ''; ?>>
-            At least one monster must have a positive spawn weight.
-        </p>
 
         <p>
-            <button type="submit" id="save_button"
-                    <?php echo $total_weight === 0 ? 'disabled' : ''; ?>>
+            <button type="submit">
                 Save Spawn Settings
             </button>
 
@@ -205,7 +202,5 @@ renderAdminHeader('Manage Zone Monsters', 'zones', '../');
         </p>
 
     </form>
-
-    <script src="js/zone_monsters.js"></script>
 
 <?php renderAdminFooter(); ?>

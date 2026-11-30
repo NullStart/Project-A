@@ -121,6 +121,7 @@ function saveCharacter($conn, $player){
             SET level = ?,
                 exp = ?,
                 gold = ?,
+                sp = ?,
                 current_hp = ?,
                 current_mp = ?
             WHERE id = ?";
@@ -128,10 +129,11 @@ function saveCharacter($conn, $player){
     $stmt = mysqli_prepare($conn, $sql);
 
     mysqli_stmt_bind_param(
-        $stmt, "iiiiii",
+        $stmt, "iiiiiii",
         $player['level'],
         $player['exp'],
         $player['gold'],
+        $player['sp'],
         $player['current_hp'],
         $player['current_mp'],
         $player['id']
@@ -363,6 +365,62 @@ function lockCharacter($conn, $character_id, $user_id){
 }
 
 /**
+ * builds a complete summary of the current adventure settlement.
+ * combines combat progress, character changes, and item rewards
+ * without relying on the limited battle log history.
+ *
+ * @param mysqli $conn database connection
+ * @param array $old_state state before simulation
+ * @param array $result simulation results
+ * @param float $elapsed_time elapsed time in seconds
+ * @return array settlement summary
+ */
+function createSettlementSummary($conn, $old_state, $result, $elapsed_time){
+    $state = $result['state'];
+    $rewards = $result['rewards'];
+
+    $old_player = $old_state['player'];
+    $player = $state['player'];
+
+    $items = [];
+
+    foreach ($rewards['items'] as $item_id => $quantity){
+        if ($quantity <= 0){
+            continue;
+        }
+
+        $items[] = [
+            'item_id' => $item_id,
+            'name' => getLootItemName($conn, $item_id),
+            'quantity' => $quantity
+        ];
+    }
+
+    return [
+        'elapsed_time' => $elapsed_time,
+        'simulated_time' => round($state['current_time'] - $old_state['current_time'], 3),
+        'algorithm' => $result['algorithm'],
+        'status' => $state['status'],
+
+        'kills' => $state['total_kills'] - $old_state['total_kills'],
+        'battles' => $state['total_battles'] - $old_state['total_battles'],
+
+        'exp' => $rewards['exp'],
+        'gold' => $rewards['gold'],
+        'items' => $items,
+
+        'old_level' => $old_player['level'],
+        'new_level' => $player['level'],
+
+        'old_hp' => $old_player['current_hp'],
+        'new_hp' => $player['current_hp'],
+
+        'old_mp' => $old_player['current_mp'],
+        'new_mp' => $player['current_mp']
+    ];
+}
+
+/**
  * calculates adventure progress since the previous settlement.
  * saves character progress, rewards, and adventure state.
  * requires an active transaction and a locked character.
@@ -401,6 +459,24 @@ function settleAdventure($conn, $character_id){
         JSON_THROW_ON_ERROR
     );
 
+    // synchronize skill points with the database
+    $sql = "SELECT sp FROM characters WHERE id = ?";
+
+    $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, "i", $character_id);
+    mysqli_stmt_execute($stmt);
+
+    $result = mysqli_stmt_get_result($stmt);
+    $row = mysqli_fetch_assoc($result);
+
+    mysqli_stmt_close($stmt);
+
+    $state['player']['sp'] = (int)$row['sp'];
+
+    if ($state['battle'] !== null){
+        $state['battle']['player']['sp'] = $state['player']['sp'];
+    }
+
     $zone = getZone($conn, $adventure['zone_id']);
 
     $monsters = getZoneMonsters($conn, $adventure['zone_id']);
@@ -414,6 +490,14 @@ function settleAdventure($conn, $character_id){
 
     $monster_drops = loadZoneMonsterDrops($conn, $monsters);
 
+    // keep skill definitions and queue stable for this adventure
+    $state['player']['skill_queue'] ??= [null, null, null, null];
+    $state['player']['skill_queue_index'] ??= 0;
+    $state['monster_skills'] ??= [];
+
+    // preserve state before simulation
+    $old_state = $state;
+
     $result = runSimulation(
         $conn,
         $state,
@@ -426,6 +510,21 @@ function settleAdventure($conn, $character_id){
     $state = $result['state'];
 
     $rewards = $result['rewards'];
+
+    // build a summary of the current settlement
+    $summary = createSettlementSummary(
+        $conn, $old_state, $result, $elapsed_time
+    );
+
+    $result['summary'] = $summary;
+
+    // preserve the latest extended settlement
+    if ($elapsed_time >= 60){
+        $state['last_summary'] = $summary;
+    }
+
+    $result['state'] = $state;
+
     // exp and gold already applied during simulation
     saveCharacter($conn, $state['player']);
 

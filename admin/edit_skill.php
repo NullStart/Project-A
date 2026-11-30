@@ -25,6 +25,9 @@ $skill = [
     'effect_type' => 'damage',
     'target_type' => 'enemy',
     'power' => 1.0000,
+    'power_growth' => 0.0000,
+    'max_level' => 20,
+    
     'cooldown' => 5.00,
     'cast_time' => 0.00,
     'mp_cost' => 0
@@ -158,17 +161,37 @@ renderAdminHeader($title, 'skills', '../');
         </p>
 
         <p>
-            <label>Power:</label>
+             <label>Power:</label>
 
             <input type="number" name="power"
-                   min="0.0001" max="9999.9999" step="0.0001"
-                   value="<?php echo $skill['power']; ?>"
-                   required>
+                min="0.0001" max="9999.9999" step="0.0001"
+                value="<?php echo $skill['power']; ?>"
+                required>
 
             multiplier
         </p>
 
-        <p class="form-full form-help">Example: 1.5 = 150%, 0.25 = 25%.</p>
+            <p>
+                <label>Power Growth:</label>
+
+                <input type="number" name="power_growth"
+                    min="0" max="9999.9999" step="0.0001"
+                    value="<?php echo $skill['power_growth']; ?>"
+                    required>
+
+                multiplier per level
+            </p>
+
+            <p>
+                <label>Max Skill Level:</label>
+
+                <input type="number" name="max_level"
+                    min="1" max="2147483647"
+                    value="<?php echo $skill['max_level']; ?>"
+                    required>
+            </p>
+
+            <p class="form-full form-help">Example: 1.5 = 150%, 0.25 = 25%.</p>
 
         </div>
 </section>

@@ -153,3 +153,4 @@ function getExpectedMonsterRewards($monster, $monster_drops){
         'kills' => 1
     ];
 }
+

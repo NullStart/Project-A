@@ -12,13 +12,17 @@ require_once __DIR__ . '/damage.php';
 require_once __DIR__ . '/encounter.php';
 require_once __DIR__ . '/rewards.php';
 
+require_once __DIR__ . '/battle_log.php';
+require_once __DIR__ . '/skill_combat.php';
+require_once __DIR__ . '/../includes/skills.php';
+
 // higher speed means shorter action intervals
 function getActionInterval($speed){
     if ($speed < 1) {
         $speed = 1;
     }
 
-    return 100 / $speed;
+    return max(0.001, 100 / $speed);
 }
 
 
@@ -27,9 +31,15 @@ function createPlayerBattleState($character, $stats){
 
     $player['next_action_at'] = null;
 
+    // initialize player skill state
+    $player['skills'] = [];
+    $player['cooldowns'] = [];
+    $player['casting'] = null;
+    $player['skill_queue'] = [null, null, null, null];
+    $player['skill_queue_index'] = 0;
+
     return $player;
 }
-
 /**
  * initializes a battle and schedules the first action of each participant.
  *
@@ -74,43 +84,55 @@ function selectPlayerTarget($enemies){
 }
 
 /**
- * processes a player attack, kill rewards, and level progression.
+ * applies kill rewards and level progression once per defeated enemy.
  *
  * @param mysqli $conn database connection
- * @param array $battle current battle state
+ * @param array &$battle current battle state
+ * @param int $index defeated enemy index
  * @param array $monster_drops drop tables indexed by monster id
  * @param array &$rewards accumulated rewards passed by reference
- * @return array updated battle state
  */
-function processPlayerAction($conn, $battle, $monster_drops, &$rewards){
-    $index = selectPlayerTarget($battle['enemies']);
-
-    if ($index === null) {
-        return $battle;
-    }
-
+function rewardDefeatedEnemy($conn, &$battle, $index, $monster_drops, &$rewards){
     $player = $battle['player'];
     $enemy = $battle['enemies'][$index];
-
-    $result = normalAttack($player, $enemy);
-
-    $battle['enemies'][$index]['current_hp'] =
-        applyDamage(
-            $enemy['current_hp'],
-            $result['damage']
-        );
-
+    $enemy_name = $enemy['name'] . ' #' . $enemy['instance_id'];
     // prevent duplicate kill rewards
     if ($battle['enemies'][$index]['current_hp'] <= 0 &&
         !$enemy['rewarded']) {
 
-        $reward = getMonsterRewards(
-            $enemy, $monster_drops
-        );
+        $reward = getMonsterRewards($enemy, $monster_drops);
 
         $rewards = mergeRewards($rewards, $reward);
 
         $player['gold'] += $reward['gold'];
+
+        // record monster defeat
+        addBattleLog(
+            $battle, $battle['current_time'], 'kill',
+            $enemy_name . ' has been defeated.'
+        );
+
+        // record experience and gold rewards
+        $message = 'Gained ' . $reward['exp'] . ' EXP and ' .
+            $reward['gold'] . ' Gold.';
+
+        addBattleLog($battle, $battle['current_time'], 'reward', $message, [
+            'exp' => $reward['exp'],
+            'gold' => $reward['gold']
+        ]);
+
+        // record dropped items
+        foreach ($reward['items'] as $item_id => $quantity){
+            $item_name = getLootItemName($conn, $item_id);
+
+            $message = 'Obtained ' . $item_name . ' x' . $quantity . '.';
+
+            addBattleLog($battle, $battle['current_time'], 'drop', $message, [
+                'item_id' => $item_id,
+                'item_name' => $item_name,
+                'quantity' => $quantity
+            ]);
+        }
 
         $old_level = $player['level'];
 
@@ -118,66 +140,53 @@ function processPlayerAction($conn, $battle, $monster_drops, &$rewards){
             $player, $reward['exp']
         );
         //recalculate stats and restore HP and MP after leveling up
-        if ($player['level'] > $old_level) {
+        if ($player['level'] > $old_level){
 
             $stats = getCharacterStats($conn, $player);
-
+        
             $player = array_merge($player, $stats);
-
+        
             $player['current_hp'] = $stats['max_hp'];
             $player['current_mp'] = $stats['max_mp'];
+        
+            // record level progression
+            $message = 'Level up! Level ' . $old_level .
+                ' -> ' . $player['level'] . '.';
+        
+            addBattleLog($battle, $battle['current_time'], 'level_up', $message, [
+                'old_level' => $old_level,
+                'new_level' => $player['level']
+            ]);
+        
+            // record health and mana restoration
+            addBattleLog(
+                $battle, $battle['current_time'], 'recovery',
+                'HP and MP have been fully restored.'
+            );
         }
 
         $battle['enemies'][$index]['rewarded'] = true;
+        $battle['enemies'][$index]['casting'] = null;
 
         $battle['enemies'][$index]['next_action_at'] = null;
     }
 
-    $player['next_action_at'] = round(
-        $battle['current_time'] +
-        getActionInterval($player['speed']), 3
-    );
-
     $battle['player'] = $player;
-
-    return $battle;
 }
 
-
-
-function processMonsterAction($battle, $index){
-    $monster = $battle['enemies'][$index];
-
-    if ($monster['current_hp'] <= 0) {
-        return $battle;
-    }
-
-    $result = normalAttack(
-        $monster,
-        $battle['player']
-    );
-
-    $battle['player']['current_hp'] =
-        applyDamage(
-            $battle['player']['current_hp'],
-            $result['damage']
-        );
-
-    $battle['enemies'][$index]['next_action_at'] =
-        round(
-            $battle['current_time'] +
-            getActionInterval($monster['speed']), 3
-        );
-
-    return $battle;
+function processPlayerAction($conn, $battle, $monster_drops, &$rewards){
+    return processCombatAction($conn, $battle, null, $monster_drops, $rewards);
 }
 
-
+function processMonsterAction($conn, $battle, $index, $monster_drops, &$rewards){
+    return processCombatAction($conn, $battle, $index, $monster_drops, $rewards);
+}
 
 function checkBattleStatus($battle){
     if ($battle['player']['current_hp'] <= 0) {
 
         $battle['status'] = 'dead';
+        $battle['player']['casting'] = null;
 
         $battle['player']['next_action_at'] = null;
 
@@ -261,8 +270,7 @@ function processNextBattleEvent($conn, $battle, $monster_drops, &$rewards){
 
     } else {
         $battle = processMonsterAction(
-            $battle,
-            $event['index']
+            $conn, $battle, $event['index'], $monster_drops, $rewards
         );
     }
     return checkBattleStatus($battle);

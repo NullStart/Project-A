@@ -20,7 +20,6 @@ $result = mysqli_query($conn, $sql);
 renderAdminHeader('Item Management', 'items');
 ?>
 
-<body>
     <p>
         <a href="edit_item.php">Create Item</a> |
         <a href="index.php">Back to Admin Panel</a>

@@ -142,6 +142,7 @@ try {
         'level' => (int)$character['level'],
         'exp' => (int)$character['exp'],
         'gold' => (int)$character['gold'],
+        'sp' => (int)$character['sp'],
         'current_hp' => (int)$character['current_hp'],
         'current_mp' => (int)$character['current_mp']
     ];
@@ -183,22 +184,24 @@ try {
 
     // save updated character values
     $sql = "UPDATE characters
-            SET level = ?,
-                exp = ?,
-                gold = ?,
-                current_hp = ?,
-                current_mp = ?
-            WHERE id = ?";
+    SET level = ?,
+        exp = ?,
+        gold = ?,
+        sp = ?,
+        current_hp = ?,
+        current_mp = ?
+    WHERE id = ?";
 
     $stmt = mysqli_prepare($conn, $sql);
 
     mysqli_stmt_execute($stmt, [
-        $character['level'],
-        $character['exp'],
-        $character['gold'],
-        $character['current_hp'],
-        $character['current_mp'],
-        $character_id
+    $character['level'],
+    $character['exp'],
+    $character['gold'],
+    $character['sp'],
+    $character['current_hp'],
+    $character['current_mp'],
+    $character_id
     ]);
 
     mysqli_stmt_close($stmt);
@@ -208,6 +211,7 @@ try {
         'level' => (int)$character['level'],
         'exp' => (int)$character['exp'],
         'gold' => (int)$character['gold'],
+        'sp' => (int)$character['sp'],
         'current_hp' => (int)$character['current_hp'],
         'current_mp' => (int)$character['current_mp']
     ];

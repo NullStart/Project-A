@@ -110,12 +110,12 @@ renderAdminHeader('Player Inventory', 'players', '../');
 
     <h2><?php echo htmlspecialchars($character['name']); ?></h2>
     <?php if (isset($_GET['granted']) && $_GET['granted'] === '1'){ ?>
-        <p style="color: green;">
+        <p class="status-message">
             Items granted successfully.
         </p>
     <?php } ?>
     <?php if (isset($_GET['updated']) && $_GET['updated'] === '1'){ ?>
-        <p style="color: green;">
+        <p class="status-message">
             Inventory updated successfully.
         </p>
     <?php } ?>
@@ -150,7 +150,7 @@ renderAdminHeader('Player Inventory', 'players', '../');
 
     <?php if (isset($_GET['character_updated']) && $_GET['character_updated'] === '1'){ ?>
 
-        <p style="color: green;">
+        <p class="status-message">
             Character updated successfully.
         </p>
 
@@ -248,8 +248,7 @@ renderAdminHeader('Player Inventory', 'players', '../');
 
                 <td><?php echo $item['quantity']; ?></td>
                 <td>
-                    <form action="actions/update_inventory.php" method="POST"
-                        onsubmit="return confirm('Are you sure you want to change this item quantity?');">
+                    <form action="actions/update_inventory.php" method="POST">
 
                         <input type="hidden" name="csrf_token"
                             value="<?php echo htmlspecialchars($_SESSION['admin_inventory_token']); ?>">
@@ -268,6 +267,7 @@ renderAdminHeader('Player Inventory', 'players', '../');
                             value="<?php echo $item['quantity']; ?>"
                             required>
 
+                        <label><input type="checkbox" name="confirm" value="1" required> Confirm</label>
                         <button type="submit">Update</button>
 
                     </form>
@@ -345,7 +345,7 @@ renderAdminHeader('Player Inventory', 'players', '../');
 
                     <?php if ($item['equipped_slot'] !== null){ ?>
 
-                        <span style="color: green;">
+                        <span class="status-message">
                             Equipped
                             (<?php echo htmlspecialchars($item['equipped_slot']); ?>)
                         </span>

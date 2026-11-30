@@ -1,0 +1,61 @@
+/* basic skill page layout */
+
+body {
+    margin: 24px;
+    font-family: Arial, sans-serif;
+    line-height: 1.5;
+}
+
+a {
+    margin-right: 12px;
+}
+
+hr {
+    margin: 20px 0;
+}
+
+/* skill entries */
+
+.skill-entry {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    padding: 16px;
+    margin-bottom: 16px;
+    border: 1px solid #ccc;
+    max-width: 800px;
+}
+
+.skill-icon {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+}
+
+.skill-info {
+    flex: 1;
+}
+
+.skill-info h3 {
+    margin-top: 0;
+    margin-bottom: 8px;
+}
+
+.skill-info p {
+    margin: 4px 0;
+}
+
+.skill-info form {
+    margin-top: 12px;
+}
+
+button {
+    padding: 6px 12px;
+}
+
+.success {
+    color: green;
+}
+.skill-queue { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0; }
+.skill-queue label { display: flex; flex-direction: column; gap: 4px; }
+.skill-queue select { max-width: 220px; }

@@ -1,0 +1,121 @@
+/* basic adventure layout */
+
+body {
+    margin: 24px;
+    font-family: Arial, sans-serif;
+    line-height: 1.5;
+}
+
+h2 {
+    margin-top: 24px;
+    margin-bottom: 12px;
+}
+
+hr {
+    margin: 20px 0;
+}
+
+/* player status bars */
+
+.status-bar {
+    display: block;
+    width: 240px;
+    max-width: 100%;
+    height: 18px;
+    margin: 4px 0 12px;
+}
+
+.hp-bar {
+    accent-color: #c0392b;
+}
+
+.mp-bar {
+    accent-color: #2980b9;
+}
+
+/* battle enemies */
+
+#battle-enemies {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 16px 0;
+}
+
+.battle-enemy {
+    width: 180px;
+    padding: 12px;
+    border: 1px solid #ccc;
+    text-align: center;
+}
+
+.battle-enemy img {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+}
+
+.battle-enemy p {
+    margin: 6px 0;
+}
+
+.battle-enemy progress {
+    width: 100%;
+}
+
+.battle-enemy.defeated {
+    opacity: 0.4;
+}
+
+/* battle log */
+
+#battle-log {
+    height: 300px;
+    overflow-y: auto;
+    border: 1px solid #ccc;
+    padding: 12px;
+    font-size: 14px;
+}
+
+#battle-log p {
+    margin: 4px 0;
+}
+
+.log-monster_attack,
+.log-death {
+    color: #b22222;
+}
+
+.log-reward,
+.log-victory {
+    color: #228b22;
+}
+
+.log-drop {
+    color: #2458a6;
+}
+
+.log-level_up {
+    font-weight: bold;
+}
+
+.log-encounter,
+.log-statistical_summary {
+    font-weight: bold;
+}
+
+/* settlement summary */
+
+#settlement-summary {
+    margin-top: 20px;
+}
+
+#battle-update-status {
+    font-size: 13px;
+}
+/* four combat skill slots */
+.combat-skill-queue { display: flex; flex-wrap: wrap; gap: 12px; }
+.combat-skill-slot { width: 145px; min-height: 110px; padding: 8px; border: 1px solid #aaa; text-align: center; }
+.combat-skill-slot p { margin: 4px 0; }
+.combat-skill-slot img { width: 40px; height: 40px; object-fit: contain; }
+.next-skill { outline: 2px solid #555; }

@@ -1,0 +1,15 @@
+{
+    "id": 1002,
+    "name": "Amherst General Store",
+    "allow_sell": true,
+    "items": [
+        {
+            "item_id": 2001,
+            "price": 10
+        },
+        {
+            "item_id": 2002,
+            "price": 15
+        }
+    ]
+}

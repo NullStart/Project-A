@@ -31,6 +31,10 @@ $transaction_started = false;
 $character_id = 0;
 
 try {
+    if (($_POST['confirm'] ?? '') !== '1'){
+        throw new RuntimeException('Inventory update must be confirmed.');
+    }
+
     // validate character and item IDs
     $character_id = filter_var($_POST['character_id'] ?? '', FILTER_VALIDATE_INT);
     $item_id = filter_var($_POST['item_id'] ?? '', FILTER_VALIDATE_INT);

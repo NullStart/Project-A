@@ -59,7 +59,11 @@ try {
     $stats = getCharacterStats($conn, $character);
     $player = createPlayerBattleState($character, $stats);
     // simulation time starts at zero for each new adventure
+    $player['skills'] = getLearnedSkills($conn, $character_id, $character['level']);
+    $player['skill_queue'] = getSkillQueue($conn, $character_id);
+    $player['skill_queue_index'] = 0;
     $state = createAdventureState($player, 0);
+    $state['monster_skills'] = loadZoneMonsterSkills($conn, $monsters);
     $state = startEncounter($state, $zone, $monsters, 0);
     
     // use UTC with millisecond precision for offline calculations

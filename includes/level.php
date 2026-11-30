@@ -6,7 +6,7 @@
  */
 
 require_once __DIR__ . '/character.php';
-
+const SP_PER_LEVEL = 3;
 
 /**
  * @param int $level current character level
@@ -59,6 +59,7 @@ function addExperience($character, $gained_exp){
         $character['exp'] -= $required_exp;
 
         $character['level']++;
+        $character['sp'] += SP_PER_LEVEL;
 
         $required_exp = getRequiredExp(
             $character['level']

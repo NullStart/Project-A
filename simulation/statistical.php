@@ -196,7 +196,7 @@ function simulateStatistical($conn, $state, $zone, $monsters, $monster_drops, $e
     
         $iterations++;
         // only batch between encounters
-        if ($state['battle'] === null) {
+        if ($state['battle'] === null && !hasAdventureSkills($state)) {
             $average = getAverageEncounter(
                 $state['player'],
                 $zone,
@@ -226,6 +226,45 @@ function simulateStatistical($conn, $state, $zone, $monsters, $monster_drops, $e
                 $state['current_time'] = round($event_time + $average['duration'] * $battles, 3);
                 $state['next_encounter_at'] =$state['current_time'];
                 $statistical_battles += $battles;
+                // record statistical battle results
+                $message = 'Completed ' . $battles . ' simulated battles and defeated ' .
+                $reward['kills'] . ' monsters.';
+
+                addBattleLog($state, $state['current_time'], 'statistical_summary', $message, [
+                'battles' => $battles,
+                'kills' => $reward['kills'],
+                'duration' => round($average['duration'] * $battles, 3)
+                ]);
+
+                // record estimated health loss
+                $message = 'Lost ' . $hp_loss . ' HP during simulated battles.';
+
+                addBattleLog($state, $state['current_time'], 'hp_loss', $message, [
+                'hp_lost' => $hp_loss,
+                'remaining_hp' => $state['player']['current_hp']
+                ]);
+
+                // record accumulated rewards
+                $message = 'Gained ' . $reward['exp'] . ' EXP and ' .
+                $reward['gold'] . ' Gold.';
+
+                addBattleLog($state, $state['current_time'], 'reward', $message, [
+                'exp' => $reward['exp'],
+                'gold' => $reward['gold']
+                ]);
+
+                // record accumulated item drops
+                foreach ($reward['items'] as $item_id => $quantity){
+                $item_name = getLootItemName($conn, $item_id);
+
+                $message = 'Obtained ' . $item_name . ' x' . $quantity . '.';
+
+                addBattleLog($state, $state['current_time'], 'drop', $message, [
+                    'item_id' => $item_id,
+                    'item_name' => $item_name,
+                    'quantity' => $quantity
+                ]);
+                }
                 // skip individual events for simulated battles
                 continue;
             }

@@ -32,31 +32,21 @@ function renderAdminHeader($title, $active = '', $base = '../'){
     <link rel="stylesheet" href="<?php echo htmlspecialchars($base); ?>css/admin.css">
 </head>
 <body class="admin-layout">
-    <aside class="admin-sidebar">
-        <div class="sidebar-brand">
-            <h2>Project-A</h2>
-            <p>ADMIN PANEL</p>
-        </div>
+    <header class="admin-header">
+        <h2>Project-A Admin Panel</h2>
+        <p>Administrator: <?php echo $username; ?></p>
         <nav aria-label="Administration">
-            <?php foreach ($navigation as $heading => $links){ ?>
-                <div class="sidebar-heading"><?php echo htmlspecialchars($heading); ?></div>
+            <?php foreach ($navigation as $links){ ?>
                 <?php foreach ($links as $key => $link){ ?>
                     <a href="<?php echo htmlspecialchars($admin_path . $link[1]); ?>"
-                       class="<?php echo $active === $key ? 'active' : ''; ?>"
                        <?php echo $active === $key ? 'aria-current="page"' : ''; ?>>
                         <?php echo htmlspecialchars($link[0]); ?>
                     </a>
                 <?php } ?>
             <?php } ?>
-        </nav>
-        <div class="sidebar-footer">
-            <div class="sidebar-user">
-                <strong><?php echo $username; ?></strong>
-                <span>Administrator</span>
-            </div>
             <a href="<?php echo htmlspecialchars($base); ?>character.php">Back to Game</a>
-        </div>
-    </aside>
+        </nav>
+    </header>
     <main class="admin-main">
         <header class="page-header"><h1><?php echo $safe_title; ?></h1></header>
     <?php

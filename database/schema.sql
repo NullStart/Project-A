@@ -73,6 +73,7 @@ CREATE TABLE characters (
     level INT NOT NULL DEFAULT 1,
     exp BIGINT NOT NULL DEFAULT 0,
     gold BIGINT NOT NULL DEFAULT 0,
+    sp INT NOT NULL DEFAULT 3,
 
     current_hp INT NOT NULL,
     current_mp INT NOT NULL,
@@ -86,7 +87,8 @@ CREATE TABLE characters (
     CHECK (exp >= 0),
     CHECK (gold >= 0),
     CHECK (current_hp >= 0),
-    CHECK (current_mp >= 0)
+    CHECK (current_mp >= 0),
+    CHECK (sp >= 0)
 );
 
 -- 04 items
@@ -282,6 +284,8 @@ CREATE TABLE skills (
     target_type VARCHAR(30) NOT NULL,
 
     power DECIMAL(8,4) NOT NULL,
+    power_growth DECIMAL(8,4) NOT NULL DEFAULT 0,
+    max_level INT NOT NULL DEFAULT 20,
 
     cooldown DECIMAL(6,2) NOT NULL DEFAULT 0,
     cast_time DECIMAL(6,2) NOT NULL DEFAULT 0,
@@ -289,6 +293,8 @@ CREATE TABLE skills (
     mp_cost INT NOT NULL DEFAULT 0,
 
     CHECK (power > 0),
+    CHECK (power_growth >= 0),
+    CHECK (max_level >= 1),
     CHECK (cooldown >= 0),
     CHECK (cast_time >= 0),
     CHECK (mp_cost >= 0)
@@ -374,4 +380,112 @@ CREATE TABLE IF NOT EXISTS admin_logs (
     INDEX (admin_id),
     INDEX (target_type, target_id),
     INDEX (created_at)
+);
+
+-- character_skills
+-- stores learned skills and their current levels for each character
+
+CREATE TABLE character_skills (
+    character_id INT NOT NULL,
+    skill_id INT NOT NULL,
+
+    skill_level INT NOT NULL DEFAULT 1,
+
+    PRIMARY KEY (character_id, skill_id),
+
+    FOREIGN KEY (character_id)
+        REFERENCES characters(id) ON DELETE CASCADE,
+
+    FOREIGN KEY (skill_id)
+        REFERENCES skills(id),
+
+    CHECK (skill_level >= 1)
+);
+
+CREATE TABLE character_skill_queue (
+    character_id INT NOT NULL,
+    slot INT NOT NULL,
+    skill_id INT NOT NULL,
+
+    PRIMARY KEY (character_id, slot),
+
+    FOREIGN KEY (character_id, skill_id)
+        REFERENCES character_skills(character_id, skill_id)
+        ON DELETE CASCADE,
+
+    CHECK (slot BETWEEN 1 AND 4)
+);
+
+-- world_maps
+-- stores world map definitions and their background images
+
+CREATE TABLE world_maps (
+    id INT NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    image VARCHAR(255) NOT NULL,
+    description VARCHAR(255),
+
+    PRIMARY KEY (id),
+    UNIQUE (name)
+);
+
+-- map_nodes
+-- stores clickable locations and their positions on world maps
+-- node type 1 represents towns and type 2 represents hunting fields
+
+CREATE TABLE map_nodes (
+    id INT NOT NULL,
+    world_map_id INT NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    node_type INT NOT NULL,
+    zone_id INT DEFAULT NULL,
+    pos_x DECIMAL(5,2) NOT NULL,
+    pos_y DECIMAL(5,2) NOT NULL,
+    description VARCHAR(255),
+
+    PRIMARY KEY (id),
+
+    FOREIGN KEY (world_map_id)
+        REFERENCES world_maps(id),
+
+    FOREIGN KEY (zone_id)
+        REFERENCES zones(id),
+
+    CHECK (node_type IN (1, 2)),
+    CHECK (pos_x BETWEEN 0 AND 100),
+    CHECK (pos_y BETWEEN 0 AND 100),
+    CHECK (
+        (node_type = 1 AND zone_id IS NULL)
+        OR
+        (node_type = 2 AND zone_id IS NOT NULL)
+    )
+);
+
+-- npcs
+-- stores npc definitions and configuration references
+
+CREATE TABLE npcs (
+    id INT NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    sprite VARCHAR(100),
+    description VARCHAR(255),
+    dialogue_id INT,
+
+    PRIMARY KEY (id)
+);
+
+-- town_npcs
+-- associates npcs with town locations
+
+CREATE TABLE town_npcs (
+    node_id INT NOT NULL,
+    npc_id INT NOT NULL,
+
+    PRIMARY KEY (node_id, npc_id),
+
+    FOREIGN KEY (node_id)
+        REFERENCES map_nodes(id),
+
+    FOREIGN KEY (npc_id)
+        REFERENCES npcs(id)
 );

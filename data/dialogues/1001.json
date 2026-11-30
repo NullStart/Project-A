@@ -1,0 +1,16 @@
+{
+    "id": 1001,
+    "type": "dialogue",
+    "start": "greeting",
+    "dialogues": {
+        "greeting": {
+            "text": "Hi",
+            "options": [
+                {
+                    "text": "Goodbye",
+                    "type": "close"
+                }
+            ]
+        }
+    }
+}

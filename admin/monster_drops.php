@@ -96,7 +96,7 @@ renderAdminHeader('Manage Monster Drops', 'monsters', '../');
     <h2><?php echo htmlspecialchars($monster['name']); ?></h2>
 
     <?php if (isset($_GET['saved']) && $_GET['saved'] === '1'){ ?>
-        <p style="color: green;">
+        <p class="status-message">
             Drop settings saved successfully.
         </p>
     <?php } ?>
@@ -118,6 +118,8 @@ renderAdminHeader('Manage Monster Drops', 'monsters', '../');
     <p>Drop chances are calculated independently for each item.</p>
 
     <p>Set a drop chance to 0 to remove the item from the drop table.</p>
+
+    <p>Displayed drop count reflects saved settings. Maximum quantity must be at least the minimum quantity.</p>
 
     <form action="actions/save_monster_drops.php" method="POST">
 
@@ -203,12 +205,9 @@ renderAdminHeader('Manage Monster Drops', 'monsters', '../');
         </table>
 </div>
 
-        <p id="drop_warning" style="color: red;" hidden>
-            Please check the drop chances and quantity ranges.
-        </p>
 
         <p>
-            <button type="submit" id="save_button">
+            <button type="submit">
                 Save Drop Settings
             </button>
 
@@ -216,7 +215,5 @@ renderAdminHeader('Manage Monster Drops', 'monsters', '../');
         </p>
 
     </form>
-
-    <script src="js/monster_drops.js"></script>
 
 <?php renderAdminFooter(); ?>
