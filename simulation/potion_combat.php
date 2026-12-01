@@ -32,7 +32,7 @@ function tryUsePotion(&$player, &$potion_state, $resource, $current_time){
     }
 
     // prevent potion use after death
-    if ($player['cunrrent_hp'] <= 0){
+    if ($player['current_hp'] <= 0){
         return null;
     }
     $current_key = 'current_' . $resource;

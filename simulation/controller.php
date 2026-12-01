@@ -39,13 +39,14 @@ function selectAlgorithm($elapsed_time){
  * @return float elapsed time in seconds
  */
 function getElapsedTime($last_update_at, $current_time){
-    $last = new DateTimeImmutable($last_update_at);
+    $timezone = new DateTimeZone('UTC');
 
-    $current = new DateTimeImmutable($current_time);
+    $last = new DateTimeImmutable($last_update_at, $timezone);
+    $current = new DateTimeImmutable($current_time, $timezone);
 
-    // unix timestamps with fractional seconds
-    $elapsed = (float) $current->format('U.u') - (float) $last->format('U.u');
-    // prevent negative elapsed time and keep millisecond precision
+    $elapsed = (float)$current->format('U.u') -
+               (float)$last->format('U.u');
+
     return round(max(0, $elapsed), 3);
 }
 

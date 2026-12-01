@@ -61,7 +61,17 @@ $queue_display = getSkillQueueDisplay($queue_player, $state['current_time'] ?? 0
 $logs = $state['logs'] ?? [];
 $last_summary = $state['last_summary'] ?? null;
 
-$zones = mysqli_query($conn, "SELECT * FROM zones");
+$zone_id = filter_input(INPUT_GET, 'zone_id', FILTER_VALIDATE_INT);
+
+if (!$zone_id || $zone_id < 1){
+    $zone_id = (int)($adventure['zone_id'] ?? 0);
+}
+
+$selected_zone = null;
+
+if ($zone_id > 0){
+    $selected_zone = getZone($conn, $zone_id);
+}
 
 // reuse the same token throughout the session
 if (empty($_SESSION['csrf_token'])) {
@@ -86,6 +96,7 @@ $csrf_token = $_SESSION['csrf_token'];
     <h1>Idle Adventure v0.1.4</h1>
 
     <a href="character.php">Character Selection</a>
+    <a href="world_map.php?character_id=<?php echo $character_id; ?>">World Map</a>
     <a href="inventory.php?character_id=<?php echo $character_id; ?>">Inventory</a>
     <a href="skills.php?character_id=<?php echo $character_id; ?>">Skills</a>
     <h2><?php echo htmlspecialchars($character['name']); ?></h2>
@@ -160,18 +171,26 @@ $csrf_token = $_SESSION['csrf_token'];
 
             <select name="zone_id">
 
-                <?php while ($zone = mysqli_fetch_assoc($zones)) { ?>
+                <?php if ($selected_zone){ ?>
 
-                    <?php if ($character['level'] >= $zone['required_level']) { ?>
+                    <p>
+                        Hunting Field:
+                        <?php echo htmlspecialchars($selected_zone['name']); ?>
+                    </p>
 
+                    <input type="hidden" name="zone_id"
+                        value="<?php echo $selected_zone['id']; ?>">
 
-                    <?php } ?>
+                <?php } else { ?>
+
+                    <p>Please select a hunting field from the world map.</p>
 
                 <?php } ?>
 
             </select>
 
-            <input type="submit" value="Start Adventure">
+            <input type="submit" value="Start Adventure"
+       <?php if (!$selected_zone){ echo 'disabled'; } ?>>
 
         </form>
 
@@ -279,7 +298,7 @@ $csrf_token = $_SESSION['csrf_token'];
 
         <hr>
 
-        <h2>Adventure Summary</h2>
+        <h2>Last Offline Adventure Summary</h2>
 
         <p>Elapsed Time: <span id="summary-time"><?php echo round($last_summary['elapsed_time'] ?? 0); ?></span> seconds</p>
 

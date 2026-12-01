@@ -16,6 +16,13 @@ function getWorldMaps($conn){
     return mysqli_fetch_all($result, MYSQLI_ASSOC);
 }
 
+// initialize the session request token
+if (empty($_SESSION['csrf_token'])){
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
+$csrf_token = $_SESSION['csrf_token'];
+
 // retrieve a specific world map
 function getWorldMap($conn, $world_map_id){
     $sql = "SELECT *
