@@ -108,6 +108,7 @@ $can_enter = $is_field && !empty($monsters);
         <a href="adventure.php?character_id=<?php echo $character_id; ?>">Adventure</a>
         <a href="inventory.php?character_id=<?php echo $character_id; ?>">Inventory</a>
         <a href="skills.php?character_id=<?php echo $character_id; ?>">Skills</a>
+        <a href="settings.php?character_id=<?php echo $character_id; ?>">Settings</a>
     </nav>
     <hr>
 

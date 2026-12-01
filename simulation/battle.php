@@ -15,6 +15,7 @@ require_once __DIR__ . '/rewards.php';
 require_once __DIR__ . '/battle_log.php';
 require_once __DIR__ . '/skill_combat.php';
 require_once __DIR__ . '/../includes/skills.php';
+require_once __DIR__ . '/potion_combat.php';
 
 // higher speed means shorter action intervals
 function getActionInterval($speed){
@@ -243,7 +244,45 @@ function getNextBattleEvent($battle){
 }
 
 /**
- * executes the next scheduled action and checks the battle outcome.
+ * processes automatic potion recovery for the current battle.
+ * preserves potion state across combat events
+ * and records actual recovery in the battle log.
+ */
+function processBattlePotions(&$battle){
+    if ($battle['player']['current_hp'] <= 0){
+        return;
+    }
+
+    if (!isset($battle['player']['potion_state'])){
+        return;
+    }
+
+    $results = processAutoPotions(
+        $battle['player'],
+        $battle['player']['potion_state'],
+        $battle['current_time']
+    );
+
+    foreach ($results as $result){
+        addBattleLog(
+            $battle,
+            $battle['current_time'],
+            'potion',
+            getPotionMessage($result),
+            [
+                'item_id' => $result['item_id'],
+                'restored_hp' => $result['restored_hp'],
+                'restored_mp' => $result['restored_mp'],
+                'remaining' => $result['remaining']
+            ]
+        );
+    }
+}
+
+/**
+ * executes the next scheduled combat event.
+ * processes automatic potion recovery before and after
+ * combat actions and checks the current battle outcome.
  *
  * @param mysqli $conn database connection
  * @param array $battle current battle state
@@ -254,13 +293,17 @@ function getNextBattleEvent($battle){
 function processNextBattleEvent($conn, $battle, $monster_drops, &$rewards){
     $event = getNextBattleEvent($battle);
 
-    if ($event === null) {
+    if ($event === null){
         return $battle;
     }
+
     // advance directly to the scheduled action time
     $battle['current_time'] = $event['time'];
 
-    if ($event['actor'] === 'player') {
+    // check automatic recovery before the action
+    processBattlePotions($battle);
+
+    if ($event['actor'] === 'player'){
         $battle = processPlayerAction(
             $conn,
             $battle,
@@ -270,8 +313,20 @@ function processNextBattleEvent($conn, $battle, $monster_drops, &$rewards){
 
     } else {
         $battle = processMonsterAction(
-            $conn, $battle, $event['index'], $monster_drops, $rewards
+            $conn,
+            $battle,
+            $event['index'],
+            $monster_drops,
+            $rewards
         );
     }
+
+    // check automatic recovery after the action
+    if ($battle['player']['current_hp'] > 0 &&
+        selectPlayerTarget($battle['enemies']) !== null){
+
+        processBattlePotions($battle);
+    }
+
     return checkBattleStatus($battle);
 }

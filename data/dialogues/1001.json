@@ -1,16 +1,14 @@
 {
     "id": 1001,
-    "type": "dialogue",
-    "start": "greeting",
-    "dialogues": {
-        "greeting": {
-            "text": "Hi",
-            "options": [
-                {
-                    "text": "Goodbye",
-                    "type": "close"
-                }
-            ]
-        }
+    "type": "job_advancement",
+    "required_level": 10,
+    "required_class_id": 5,
+    "classes": [1, 2, 4, 3],
+    "messages": {
+        "greeting": "Welcome, young adventurer.",
+        "level_too_low": "Come back when you reach level 10.",
+        "already_advanced": "You have already chosen your class.",
+        "available": "You are ready to choose your class.",
+        "success": "Congratulations on your job advancement!"
     }
 }

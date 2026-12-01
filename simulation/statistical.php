@@ -6,6 +6,7 @@
  */
 require_once __DIR__ . '/common.php';
 require_once __DIR__ . '/event_jump.php';
+require_once __DIR__ . '/potion_combat.php';
 
 /**
  * estimates the average duration, damage taken, and rewards of an encounter.
@@ -196,12 +197,13 @@ function simulateStatistical($conn, $state, $zone, $monsters, $monster_drops, $e
     
         $iterations++;
         // only batch between encounters
-        if ($state['battle'] === null && !hasAdventureSkills($state)) {
-            $average = getAverageEncounter(
-                $state['player'],
-                $zone,
-                $monsters,
-                $monster_drops
+        if ($state['battle'] === null &&
+            !hasAdventureSkills($state) && !hasAdventurePotions($state)){
+                $average = getAverageEncounter(
+                    $state['player'],
+                    $zone,
+                    $monsters,
+                    $monster_drops
             );
 
             $remaining_time = $end_time - $event_time;
@@ -293,4 +295,40 @@ function simulateStatistical($conn, $state, $zone, $monsters, $monster_drops, $e
         'statistical_battles' => $statistical_battles,
         'algorithm' => 'statistical'
     ];
+}
+
+/**
+ * checks whether automatic potion recovery is available.
+ * prevents statistical simulation from skipping potion usage
+ * while the character has usable recovery items.
+ */
+function hasAdventurePotions($state){
+    $potion_state = $state['player']['potion_state'] ?? null;
+
+    if (!$potion_state){
+        return false;
+    }
+
+    $hp_enabled = $potion_state['settings']['auto_hp_percent'] > 0;
+    $mp_enabled = $potion_state['settings']['auto_mp_percent'] > 0;
+
+    if (!$hp_enabled && !$mp_enabled){
+        return false;
+    }
+
+    foreach ($potion_state['items'] as $potion){
+        if ($potion['quantity'] <= 0){
+            continue;
+        }
+
+        if ($hp_enabled && $potion['restore_hp'] > 0){
+            return true;
+        }
+
+        if ($mp_enabled && $potion['restore_mp'] > 0){
+            return true;
+        }
+    }
+
+    return false;
 }

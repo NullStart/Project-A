@@ -1,7 +1,8 @@
 <?php
 /**
  * handles character creation requests.
- * validates character information and initializes stats based on the selected class.
+ * validates character information and initializes
+ * all new characters with the beginner class.
  */
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../create_character.php');
@@ -16,14 +17,13 @@ requireLogin($conn, '../login.html');
 $user_id = getUserId();
 $name = filter_input(INPUT_POST, 'name');
 
-$class_id = filter_input(
-    INPUT_POST, 'class_id', FILTER_VALIDATE_INT
-);
+// all new characters start as beginners
+$class_id = 5;
 
 $name = trim($name ?? '');
 
-if (empty($name) || !$class_id) {
-    echo '<p>Character name and class are required.</p>';
+if (empty($name)){
+    echo '<p>Character name is required.</p>';
     echo '<a href="../create_character.php">Go Back</a>';
     exit();
 }

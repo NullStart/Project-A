@@ -5,6 +5,8 @@
  * validates CSV records and converts them into SQL INSERT statements.
  */
 
+require_once __DIR__ . '/../includes/data_sync.php';
+
 /**
  * converts a CSV value into a valid SQL value.
  *
@@ -24,6 +26,13 @@ function sqlValue($value, $column, $text_columns, $nullable_columns){
         }
 
         throw new RuntimeException("Empty value in $column");
+    }
+
+    validateGameDataValue($column, $value);
+
+    if (in_array($column, ['icon', 'sprite', 'image'], true) &&
+        !preg_match('/^[a-zA-Z0-9_-]+$/D', $value)){
+        throw new RuntimeException("Invalid image name in $column");
     }
 
     if (in_array($column, $text_columns, true)){
@@ -54,21 +63,8 @@ function generateSeed(){
     $output = $root . '/database/seed.sql';
 
     // table import order
-    $tables = [
-        'classes',
-        'items',
-        'zones',
-        'monsters',
-        'zone_monsters',
-        'monster_drops',
-        'skills',
-        'class_skills',
-        'monster_skills',
-            'world_maps',
-            'map_nodes',
-            'npcs',
-            'town_npcs'
-    ];
+    $tables = getGameDataTables();
+    $keys = getGameDataKeys();
 
     $text_columns = [
         'name',
@@ -129,6 +125,24 @@ function generateSeed(){
                 throw new RuntimeException("Duplicate columns in $table.csv");
             }
 
+            // require newly added fields and primary keys
+            $required = $keys[$table];
+            $additional = [
+                'items' => ['type_id', 'restore_hp', 'restore_mp'],
+                'skills' => ['effect_type', 'hit_count'],
+                'map_nodes' => ['node_type', 'zone_id', 'pos_x', 'pos_y'],
+                'npcs' => ['dialogue_id']
+            ];
+
+            $required = array_merge($required, $additional[$table] ?? []);
+
+            foreach ($required as $column){
+                if (!in_array($column, $header, true)){
+                    throw new RuntimeException("Missing $column in $table.csv");
+                }
+            }
+
+            $seen = [];
             $rows = [];
             $record = 1;
 
@@ -147,15 +161,32 @@ function generateSeed(){
                 }
 
                 $values = [];
+                $record_values = [];
 
                 // convert CSV values
                 foreach ($header as $i => $column){
                     try {
                         $values[] = sqlValue($row[$i], $column, $text_columns, $nullable_columns);
+                        $value = trim($row[$i]);
+                        $record_values[$column] = $value === '' ? null : $value;
                     }
                     catch (RuntimeException $e){
                         throw new RuntimeException("$table.csv, record $record: " . $e->getMessage());
                     }
+                }
+
+                try {
+                    validateGameDataRow($table, $record_values);
+                    $key = buildGameDataKey($record_values, $keys[$table]);
+
+                    if (isset($seen[$key])){
+                        throw new RuntimeException("Duplicate primary key: $key");
+                    }
+
+                    $seen[$key] = true;
+                }
+                catch (RuntimeException $e){
+                    throw new RuntimeException("$table.csv, record $record: " . $e->getMessage());
                 }
 
                 $rows[] = '(' . implode(', ', $values) . ')';

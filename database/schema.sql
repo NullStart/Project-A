@@ -77,6 +77,8 @@ CREATE TABLE characters (
 
     current_hp INT NOT NULL,
     current_mp INT NOT NULL,
+    auto_hp_percent INT NOT NULL DEFAULT 50,
+    auto_mp_percent INT NOT NULL DEFAULT 30,
 
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
@@ -88,6 +90,8 @@ CREATE TABLE characters (
     CHECK (gold >= 0),
     CHECK (current_hp >= 0),
     CHECK (current_mp >= 0),
+    CHECK (auto_hp_percent BETWEEN 0 AND 100),
+    CHECK (auto_mp_percent BETWEEN 0 AND 100),
     CHECK (sp >= 0)
 );
 
@@ -118,6 +122,11 @@ CREATE TABLE items (
 
     bonus_crit_rate DECIMAL(6,5) NOT NULL DEFAULT 0,
     bonus_crit_damage DECIMAL(5,2) NOT NULL DEFAULT 0,
+
+    restore_hp INT NOT NULL DEFAULT 0,
+    restore_mp INT NOT NULL DEFAULT 0,
+    CHECK (restore_hp >= 0),
+    CHECK (restore_mp >= 0),
 
     CHECK (type_id IN (1, 2, 3)),
     CHECK (required_level >= 1),
@@ -291,6 +300,7 @@ CREATE TABLE skills (
     cast_time DECIMAL(6,2) NOT NULL DEFAULT 0,
 
     mp_cost INT NOT NULL DEFAULT 0,
+    hit_count INT NOT NULL DEFAULT 1
 
     CHECK (power > 0),
     CHECK (power_growth >= 0),

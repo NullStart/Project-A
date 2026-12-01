@@ -23,7 +23,8 @@ function getClassSkills($conn, $class_id){
     $result = mysqli_stmt_get_result($stmt);
     $skills = [];
 
-    while ($skill = mysqli_fetch_assoc($result)) {
+    while ($skill = mysqli_fetch_assoc($result)){
+        $skill['hit_count'] = getSkillHitCount($skill);
         $skills[] = $skill;
     }
 
@@ -45,7 +46,8 @@ function getMonsterSkills($conn, $monster_id){
 
     $result = mysqli_stmt_get_result($stmt);
     $skills = [];
-    while ($skill = mysqli_fetch_assoc($result)) {
+    while ($skill = mysqli_fetch_assoc($result)){
+        $skill['hit_count'] = getSkillHitCount($skill);
         $skills[] = $skill;
     }
     mysqli_stmt_close($stmt);
@@ -135,6 +137,12 @@ function getCharacterSkillList($conn, $character_id){
     $skills = mysqli_fetch_all($result, MYSQLI_ASSOC);
 
     mysqli_stmt_close($stmt);
+
+    foreach ($skills as &$skill){
+        $skill['hit_count'] = getSkillHitCount($skill);
+    }
+
+    unset($skill);
 
     return $skills;
 }
@@ -254,4 +262,8 @@ function validateSkillQueue($slots, $learned){
         $queue[$slot] = $id;
     }
     return $queue;
+}
+// retrieve the number of hits performed by a skill
+function getSkillHitCount($skill){
+    return max(1, min(10, (int)($skill['hit_count'] ?? 1)));
 }

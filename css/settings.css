@@ -1,0 +1,104 @@
+body {
+    margin: 24px;
+    font-family: Arial, sans-serif;
+    line-height: 1.5;
+}
+
+nav a {
+    margin-right: 12px;
+}
+
+hr {
+    margin: 20px 0;
+}
+
+/* settings panel */
+
+.settings-panel {
+    box-sizing: border-box;
+    width: 600px;
+    max-width: 100%;
+    padding: 20px;
+    border: 1px solid #cccccc;
+}
+
+.settings-panel h2 {
+    margin-top: 0;
+}
+
+.setting-row {
+    padding: 12px 0;
+}
+
+.setting-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-weight: bold;
+}
+
+/* potion threshold controls */
+
+.setting-row input[type="range"] {
+    width: 100%;
+    margin: 0;
+    cursor: pointer;
+}
+
+#auto-hp-percent {
+    accent-color: #cc3333;
+}
+
+#auto-mp-percent {
+    accent-color: #3366cc;
+}
+
+#hp-percent-value {
+    color: #cc3333;
+}
+
+#mp-percent-value {
+    color: #3366cc;
+}
+
+.range-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #666666;
+}
+
+.setting-row p {
+    margin: 12px 0 0;
+    font-size: 13px;
+    color: #666666;
+}
+
+/* settings actions */
+
+.settings-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.settings-actions button {
+    padding: 8px 16px;
+    cursor: pointer;
+}
+
+.settings-success {
+    color: green;
+}
+
+/* locked settings */
+
+.settings-warning {
+    color: #996600;
+    font-size: 14px;
+}
+
+.setting-row input:disabled,
+.settings-actions button:disabled {
+    cursor: not-allowed;
+}

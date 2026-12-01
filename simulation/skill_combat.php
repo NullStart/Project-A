@@ -74,25 +74,66 @@ function combatName($actor){
     return $actor['name'] . (isset($actor['instance_id']) ? ' #' . $actor['instance_id'] : '');
 }
 
+/**
+ * resolves normal attacks and multi-hit skill damage.
+ * calculates damage and critical hits independently
+ * for each hit and stops attacking defeated targets.
+ */
 function logCombatDamage(&$battle, $actor, &$target, $skill, $type){
+    $hit_count = $skill ? getSkillHitCount($skill) : 1;
+
     if ($skill){
         $skill['power'] = $skill['current_power'] ?? $skill['power'];
-        $result = skillAttack($actor, $target, $skill);
-    } else {
-        $result = normalAttack($actor, $target);
     }
-    $old_hp = $target['current_hp'];
-    $target['current_hp'] = applyDamage($old_hp, $result['damage']);
-    $lost = $old_hp - $target['current_hp'];
-    $message = combatName($actor) . ($skill ? ' uses ' . $skill['name'] . ' on ' : ' attacks ') . combatName($target) . ' for ' . $result['damage'] . ' damage. HP -' . $lost . '.';
-    if ($result['critical']){
-        $message .= ' Critical hit!';
+
+    for ($hit = 1; $hit <= $hit_count; $hit++){
+
+        // stop attacking defeated targets
+        if ($target['current_hp'] <= 0){
+            break;
+        }
+
+        // calculate damage for each hit
+        if ($skill){
+            $result = skillAttack($actor, $target, $skill);
+        } else {
+            $result = normalAttack($actor, $target);
+        }
+
+        $old_hp = $target['current_hp'];
+
+        $target['current_hp'] = applyDamage($old_hp, $result['damage']);
+
+        $lost = $old_hp - $target['current_hp'];
+
+        // generate attack message
+        $message = combatName($actor) .
+            ($skill ? ' uses ' . $skill['name'] . ' on ' : ' attacks ') .
+            combatName($target);
+
+        if ($hit_count > 1){
+            $message .= ' (Hit ' . $hit . '/' . $hit_count . ')';
+        }
+
+        $message .= ' for ' . $result['damage'] .
+            ' damage. HP -' . $lost . '.';
+
+        if ($result['critical']){
+            $message .= ' Critical hit!';
+        }
+
+        addBattleLog($battle, $battle['current_time'], $type, $message, [
+            'attacker' => combatName($actor),
+            'target' => combatName($target),
+            'skill_id' => $skill['id'] ?? null,
+            'damage' => $result['damage'],
+            'hp_lost' => $lost,
+            'remaining_hp' => $target['current_hp'],
+            'critical' => $result['critical'],
+            'hit' => $hit,
+            'hit_count' => $hit_count
+        ]);
     }
-    addBattleLog($battle, $battle['current_time'], $type, $message, [
-        'attacker' => combatName($actor), 'target' => combatName($target),
-        'skill_id' => $skill['id'] ?? null, 'damage' => $result['damage'],
-        'hp_lost' => $lost, 'remaining_hp' => $target['current_hp'], 'critical' => $result['critical']
-    ]);
 }
 
 /**

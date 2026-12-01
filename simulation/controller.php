@@ -17,6 +17,8 @@ require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/exact.php';
 require_once __DIR__ . '/event_jump.php';
 require_once __DIR__ . '/statistical.php';
+require_once __DIR__ . '/../includes/potions.php';
+require_once __DIR__ . '/potion_combat.php';
 
 // thresholds in seconds: 60s and 30min
 function selectAlgorithm($elapsed_time){
@@ -247,6 +249,63 @@ function saveItemRewards($conn, $character_id, $items){
 }
 
 /**
+ * deducts consumed potions from the actual inventory.
+ * locks inventory rows and removes empty stacks
+ * within the existing adventure settlement transaction.
+ */
+function saveConsumedPotions($conn, $character_id, $consumed){
+    foreach ($consumed as $item_id => $quantity){
+        if ($quantity <= 0){
+            continue;
+        }
+
+        // lock the current inventory stack
+        $sql = "SELECT quantity
+                FROM inventory_stacks
+                WHERE character_id = ?
+                AND item_id = ?
+                FOR UPDATE";
+
+        $stmt = mysqli_prepare($conn, $sql);
+        mysqli_stmt_bind_param($stmt, "ii", $character_id, $item_id);
+        mysqli_stmt_execute($stmt);
+
+        $result = mysqli_stmt_get_result($stmt);
+        $stack = mysqli_fetch_assoc($result);
+
+        mysqli_stmt_close($stmt);
+
+        if (!$stack || $stack['quantity'] < $quantity){
+            throw new RuntimeException('Insufficient potion quantity.');
+        }
+
+        $remaining = $stack['quantity'] - $quantity;
+
+        // remove empty inventory stacks
+        if ($remaining === 0){
+            $sql = "DELETE FROM inventory_stacks
+                    WHERE character_id = ?
+                    AND item_id = ?";
+
+            $stmt = mysqli_prepare($conn, $sql);
+            mysqli_stmt_bind_param($stmt, "ii", $character_id, $item_id);
+
+        } else {
+            $sql = "UPDATE inventory_stacks
+                    SET quantity = ?
+                    WHERE character_id = ?
+                    AND item_id = ?";
+
+            $stmt = mysqli_prepare($conn, $sql);
+            mysqli_stmt_bind_param($stmt, "iii", $remaining, $character_id, $item_id);
+        }
+
+        mysqli_stmt_execute($stmt);
+        mysqli_stmt_close($stmt);
+    }
+}
+
+/**
  * saves adventure progress and the current simulation state.
  *
  * @param mysqli $conn database connection
@@ -421,6 +480,28 @@ function createSettlementSummary($conn, $old_state, $result, $elapsed_time){
 }
 
 /**
+ * synchronizes potion settings and inventory before simulation.
+ * preserves existing cooldowns and resets consumption counters
+ * for the current settlement.
+ */
+function loadAdventurePotions($conn, &$state, $character_id, $character){
+    $potions = getCharacterPotions($conn, $character_id);
+
+    $old_potion_state = $state['player']['potion_state'] ?? [];
+
+    $potion_state = createPotionState($character, $potions);
+
+    $potion_state['next_hp_use'] = $old_potion_state['next_hp_use'] ?? 0.0;
+    $potion_state['next_mp_use'] = $old_potion_state['next_mp_use'] ?? 0.0;
+
+    $state['player']['potion_state'] = $potion_state;
+
+    if ($state['battle'] !== null){
+        $state['battle']['player']['potion_state'] = $potion_state;
+    }
+}
+
+/**
  * calculates adventure progress since the previous settlement.
  * saves character progress, rewards, and adventure state.
  * requires an active transaction and a locked character.
@@ -460,7 +541,9 @@ function settleAdventure($conn, $character_id){
     );
 
     // synchronize skill points with the database
-    $sql = "SELECT sp FROM characters WHERE id = ?";
+    $sql = "SELECT sp, auto_hp_percent, auto_mp_percent
+        FROM characters
+        WHERE id = ?";
 
     $stmt = mysqli_prepare($conn, $sql);
     mysqli_stmt_bind_param($stmt, "i", $character_id);
@@ -495,6 +578,9 @@ function settleAdventure($conn, $character_id){
     $state['player']['skill_queue_index'] ??= 0;
     $state['monster_skills'] ??= [];
 
+    // load current potion settings and inventory
+    loadAdventurePotions($conn, $state, $character_id, $row);
+
     // preserve state before simulation
     $old_state = $state;
 
@@ -527,6 +613,11 @@ function settleAdventure($conn, $character_id){
 
     // exp and gold already applied during simulation
     saveCharacter($conn, $state['player']);
+
+    // save consumed potion quantities
+    $consumed = getConsumedPotions($state['player']['potion_state']);
+
+    saveConsumedPotions($conn, $character_id, $consumed);
 
     saveItemRewards(
         $conn,

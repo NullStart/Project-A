@@ -1,4 +1,4 @@
-id,name,description,icon,type_id,required_level,buy_price,sell_price,equip_slot,bonus_hp,bonus_mp,bonus_attack,bonus_defense,bonus_speed,bonus_crit_rate,bonus_crit_damage
+id,name,description,icon,type_id,required_level,buy_price,sell_price,equip_slot,bonus_hp,bonus_mp,bonus_attack,bonus_defense,bonus_speed,bonus_crit_rate,bonus_crit_damage,restore_hp,restore_mp
 1001,"Wooden Sword","A basic training sword.",,1,1,50,20,weapon,0,0,5,0,0,0.00000,0.00
 1002,"Iron Sword","A reliable iron sword.",,1,5,250,100,weapon,0,0,12,0,0,0.00000,0.00
 1003,"Steel Sword","A well-crafted steel sword.",,1,10,800,320,weapon,0,0,25,0,0,0.00000,0.00
@@ -14,10 +14,10 @@ id,name,description,icon,type_id,required_level,buy_price,sell_price,equip_slot,
 1301,"Iron Ring","A ring that increases attack.",,1,5,200,80,ring,0,0,5,0,0,0.00000,0.00
 1302,"Ruby Ring","A ring containing a red gemstone.",,1,10,600,240,ring,20,0,8,0,0,0.03000,0.00
 1303,"Sapphire Ring","A ring containing a blue gemstone.",,1,10,600,240,ring,0,30,8,0,0,0.00000,0.00
-2001,"Red Potion","Restores 50 HP.",Red_Potion,2,1,20,8,,0,0,0,0,0,0.00000,0.00
-2002,"Blue Potion","Restores 30 MP.",Blue_Potion,2,1,20,8,,0,0,0,0,0,0.00000,0.00
-2003,"Greater Health Potion","Restores 200 HP.",,2,10,80,32,,0,0,0,0,0,0.00000,0.00
-2004,"Greater Mana Potion","Restores 100 MP.",,2,10,80,32,,0,0,0,0,0,0.00000,0.00
+2001,Red Potion,Restores 50 HP.,Red_Potion,2,1,20,8,,0,0,0,0,0,0.00000,0.00,50,0
+2002,Blue Potion,Restores 50 MP.,Blue_Potion,2,1,20,8,,0,0,0,0,0,0.00000,0.00,0,50
+2003,Greater Health Potion,Restores 200 HP.,,2,10,80,32,,0,0,0,0,0,0.00000,0.00,200,0
+2004,Greater Mana Potion,Restores 100 MP.,,2,10,80,32,,0,0,0,0,0,0.00000,0.00,0,100
 3001,"Slime Gel","A sticky monster material.",,3,1,0,2,,0,0,0,0,0,0.00000,0.00
 3002,"Animal Fur","Fur collected from wild animals.",,3,1,0,4,,0,0,0,0,0,0.00000,0.00
 3003,"Wolf Fang","A sharp wolf fang.",,3,1,0,10,,0,0,0,0,0,0.00000,0.00

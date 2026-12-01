@@ -141,9 +141,13 @@ $csrf_token = $_SESSION['csrf_token'];
         <?php
         $skill_level = (int)$skill['skill_level'];
         $max_level = (int)$skill['max_level'];
+        $hit_count = getSkillHitCount($skill);
 
         $current_power = getSkillPower($skill, $skill_level);
         $next_power = getSkillPower($skill, $skill_level + 1);
+
+        $current_total_power = $current_power * $hit_count;
+        $next_total_power = $next_power * $hit_count;
 
         $can_learn = $character['level'] >= $skill['required_level']
             && $character['sp'] > 0
@@ -171,13 +175,47 @@ $csrf_token = $_SESSION['csrf_token'];
 
                 <p>Target: <?php echo htmlspecialchars($skill['target_type']); ?></p>
 
-                <p>Current Power: <?php echo number_format($current_power * 100, 2); ?>%</p>
+                <?php if ($skill['effect_type'] === 'damage'){ ?>
 
-                <?php if ($skill_level < $max_level){ ?>
-
-                    <p>Next Level Power: <?php echo number_format($next_power * 100, 2); ?>%</p>
+                    <p>Hit Count: <?php echo $hit_count; ?></p>
 
                 <?php } ?>
+
+                <?php if ($skill_level > 0){ ?>
+
+                    <p>
+                        Current Power:
+                        <?php echo number_format($current_power * 100, 2); ?>%
+
+                        <?php if ($skill['effect_type'] === 'damage' && $hit_count > 1){ ?>
+
+                            ¡Á <?php echo $hit_count; ?>
+                            (<?php echo number_format($current_total_power * 100, 2); ?>%)
+
+                        <?php } ?>
+                    </p>
+
+                <?php } else { ?>
+
+                    <p>Current Power: Not Learned</p>
+
+                <?php } ?>
+
+<?php if ($skill_level < $max_level){ ?>
+
+    <p>
+        Next Level Power:
+        <?php echo number_format($next_power * 100, 2); ?>%
+
+        <?php if ($skill['effect_type'] === 'damage' && $hit_count > 1){ ?>
+
+            ¡Á <?php echo $hit_count; ?>
+            (<?php echo number_format($next_total_power * 100, 2); ?>%)
+
+        <?php } ?>
+    </p>
+
+<?php } ?>
 
                 <p>MP Cost: <?php echo $skill['mp_cost']; ?></p>
 

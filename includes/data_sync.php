@@ -224,6 +224,100 @@ function deleteMissingRelationships($conn, $table, $rows){
 }
 
 /**
+ * validates game-specific numeric attributes.
+ * checks potion recovery, skill hit counts,
+ * map coordinates, node types, and dialogue references.
+ */
+function validateGameDataValue($column, $value){
+    $integer_ranges = [
+        'restore_hp' => [0, 2147483647],
+        'restore_mp' => [0, 2147483647],
+        'hit_count' => [1, 10],
+        'dialogue_id' => [1, 2147483647],
+        'node_type' => [1, 2],
+        'zone_id' => [1, 2147483647]
+    ];
+
+    if (isset($integer_ranges[$column])){
+        $range = $integer_ranges[$column];
+        $number = filter_var($value, FILTER_VALIDATE_INT, [
+            'options' => [
+                'min_range' => $range[0],
+                'max_range' => $range[1]
+            ]
+        ]);
+
+        if ($number === false){
+            throw new RuntimeException("Invalid value in $column: $value");
+        }
+    }
+
+    if ($column === 'pos_x' || $column === 'pos_y'){
+        if (!is_numeric($value) || $value < 0 || $value > 100){
+            throw new RuntimeException("Invalid map coordinate in $column");
+        }
+    }
+}
+
+/**
+ * validates relationships between fields in a game data record.
+ * prevents invalid recovery items, map nodes,
+ * and missing npc configuration references.
+ */
+function validateGameDataRow($table, $row){
+    if ($table === 'items'){
+        $type_id = (int)$row['type_id'];
+        $restore_hp = (int)$row['restore_hp'];
+        $restore_mp = (int)$row['restore_mp'];
+
+        if ($type_id !== 2 && ($restore_hp > 0 || $restore_mp > 0)){
+            throw new RuntimeException('Only consumable items can restore HP or MP.');
+        }
+    }
+
+    if ($table === 'skills'){
+        if ($row['effect_type'] !== 'damage' && (int)$row['hit_count'] !== 1){
+            throw new RuntimeException('Only damage skills can have multiple hits.');
+        }
+    }
+
+    if ($table === 'map_nodes'){
+        $node_type = (int)$row['node_type'];
+        $zone_id = $row['zone_id'];
+
+        if ($node_type === 1 && $zone_id !== null){
+            throw new RuntimeException('Town nodes cannot contain a hunting zone.');
+        }
+
+        if ($node_type === 2 && ($zone_id === null || (int)$zone_id < 1)){
+            throw new RuntimeException('Hunting fields require a valid zone.');
+        }
+    }
+
+    if ($table === 'npcs'){
+        $dialogue_id = (int)$row['dialogue_id'];
+        $path = __DIR__ . '/../data/dialogues/' . $dialogue_id . '.json';
+
+        if (!is_file($path) || !is_readable($path)){
+            throw new RuntimeException('Missing NPC dialogue: ' . $dialogue_id);
+        }
+
+        $content = file_get_contents($path);
+        $config = $content === false ? null : json_decode($content, true);
+
+        if (!is_array($config) || ($config['id'] ?? null) !== $dialogue_id){
+            throw new RuntimeException('Invalid NPC configuration: ' . $dialogue_id);
+        }
+
+        $allowed_types = ['dialogue', 'shop', 'job_advancement'];
+
+        if (!in_array($config['type'] ?? '', $allowed_types, true)){
+            throw new RuntimeException('Invalid NPC interaction type.');
+        }
+    }
+}
+
+/**
  * reads and validates CSV records before database synchronization.
  * checks column names, record length, and required values.
  *
@@ -336,8 +430,12 @@ function readGameCSV($conn, $table){
                     }
                 }
 
+                validateGameDataValue($column, $value);
+
                 $values[$column] = $value;
             }
+
+            validateGameDataRow($table, $values);
 
             $rows[] = $values;
         }
