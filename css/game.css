@@ -1,0 +1,416 @@
+/**
+ * shared styles for game pages and interface components.
+ * provides consistent navigation, popup windows,
+ * and common layout elements.
+ */
+
+body {
+    margin: 24px;
+    font-family: Arial, sans-serif;
+    line-height: 1.5;
+}
+
+/* game header */
+
+.game-header {
+    width: 100%;
+}
+
+.game-header-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.game-header-title h1 {
+    margin: 0 0 12px;
+}
+
+.game-header-title a {
+    font-size: 14px;
+}
+
+/* game navigation */
+
+.game-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.game-nav a {
+    margin: 0;
+    color: #333333;
+    text-decoration: none;
+    padding: 6px 0;
+    border-bottom: 2px solid transparent;
+}
+
+.game-nav a:hover {
+    border-bottom-color: #999999;
+}
+
+.game-nav .active-page {
+    font-weight: bold;
+    border-bottom-color: #333333;
+}
+
+hr {
+    margin: 20px 0;
+    border: none;
+    border-top: 1px solid #cccccc;
+}
+
+/* shared game dialogs */
+
+.game-dialog {
+    box-sizing: border-box;
+    width: 500px;
+    max-width: calc(100% - 32px);
+    max-height: 85vh;
+    padding: 20px;
+    border: 1px solid #999999;
+    overflow-y: auto;
+    color: #333333;
+    background-color: #ffffff;
+}
+
+.game-dialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.2);
+}
+
+/* dialog header */
+
+.dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #cccccc;
+}
+
+.dialog-header h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.dialog-close {
+    padding: 4px 10px;
+    cursor: pointer;
+}
+
+/* dialog content */
+
+.dialog-content {
+    padding: 16px 0;
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.dialog-options {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+/* dialog sizes */
+
+.character-dialog {
+    width: 500px;
+}
+
+.inventory-dialog {
+    width: 800px;
+}
+
+.skills-dialog {
+    width: 800px;
+}
+
+.settings-dialog {
+    width: 600px;
+}
+
+.shop-dialog {
+    width: 800px;
+}
+
+.job-dialog {
+    width: 600px;
+}
+
+/* navigation dialog controls */
+
+.game-nav button {
+    padding: 6px 0;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: #333333;
+    font: inherit;
+    cursor: pointer;
+}
+
+.game-nav button:hover {
+    border-bottom-color: #999999;
+}
+
+/* character information */
+
+.character-information h3 {
+    margin-top: 0;
+    margin-bottom: 8px;
+}
+
+.character-stat-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.character-stat-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #dddddd;
+}
+
+.character-stat-table td:last-child {
+    text-align: right;
+    font-weight: bold;
+}
+/* inventory layout */
+
+.inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 8px;
+}
+
+.inventory-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 100px;
+    padding: 10px 6px;
+    border: 1px solid #cccccc;
+    text-align: center;
+}
+
+.inventory-item:hover {
+    background-color: #f5f5f5;
+}
+
+.inventory-item img {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+}
+
+.inventory-item-name {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.inventory-quantity {
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.inventory-equipped {
+    font-size: 11px;
+    color: green;
+}
+
+.inventory-empty {
+    font-size: 14px;
+    color: #666666;
+}
+
+/* skill queue */
+
+.skills-dialog fieldset {
+    padding: 12px;
+    border: 1px solid #cccccc;
+}
+
+.skill-queue {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.skill-queue label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+}
+
+.skill-queue select {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 6px;
+}
+
+/* skill information */
+
+.skill-entry {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    border: 1px solid #cccccc;
+}
+
+.skill-icon {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+
+.skill-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.skill-info h3 {
+    margin: 0 0 8px;
+}
+
+.skill-info p {
+    margin: 4px 0;
+    font-size: 13px;
+}
+
+.skill-info form {
+    margin-top: 10px;
+}
+
+.skill-success {
+    color: green;
+}
+
+@media (max-width: 600px) {
+    .skill-queue {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+/* shared player status */
+
+.battle-player {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin: 12px 0;
+}
+
+.player-information {
+    min-width: 240px;
+}
+
+.player-information h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+}
+
+.player-information p {
+    margin: 4px 0;
+    font-size: 14px;
+}
+
+.player-resources {
+    width: 280px;
+    max-width: 100%;
+}
+
+.resource-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+}
+
+.status-bar {
+    display: block;
+    width: 100%;
+    height: 12px;
+    margin: 4px 0 8px;
+}
+
+.hp-bar {
+    accent-color: #c0392b;
+}
+
+.mp-bar {
+    accent-color: #2980b9;
+}
+
+/* world map header */
+
+.map-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+
+.map-header h2 {
+    margin-top: 0;
+}
+
+.map-character-status .battle-player {
+    margin-top: 0;
+}
+
+.map-character-status form {
+    text-align: right;
+    margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+    .battle-player {
+        gap: 12px;
+    }
+
+    .player-information {
+        min-width: 0;
+    }
+
+    .player-resources {
+        width: 100%;
+    }
+
+    .map-character-status form {
+        text-align: left;
+    }
+}
+/* automatic potion status */
+
+.potion-status {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 0 8px;
+    font-size: 12px;
+    color: #666666;
+}
+
+.potion-status strong {
+    color: #333333;
+}
+
+.inventory-grid > .inventory-empty {
+    grid-column: 1 / -1;
+}

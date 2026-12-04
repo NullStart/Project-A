@@ -4,6 +4,7 @@
  * replaces the queue atomically while the character is not adventuring.
  */
 require_once __DIR__ . '/adventure_request.php';
+require_once __DIR__ . '/../includes/db.php';
 
 $slots = $_POST['slots'] ?? null;
 if (!is_array($slots) || count($slots) !== 4){
@@ -30,7 +31,7 @@ try {
     }
     mysqli_stmt_close($stmt);
     mysqli_commit($conn);
-    header('Location: ../skills.php?character_id=' . $character_id . '&queue_saved=1');
+    header('Location: ../world_map.php?character_id=' . $character_id . '&dialog=skills&queue_saved=1');
     exit();
 } catch (Throwable $e){
     mysqli_rollback($conn);
@@ -39,5 +40,5 @@ try {
         error_log($e->getMessage());
     }
     echo htmlspecialchars($e instanceof DomainException ? $e->getMessage() : 'Unable to save skill queue.');
-    echo '<p><a href="../skills.php?character_id=' . $character_id . '">Go Back</a></p>';
+    echo '<p><a href="../world_map.php?character_id=' . $character_id . '&dialog=skills">Go Back</a></p>';
 }

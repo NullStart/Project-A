@@ -300,7 +300,7 @@ CREATE TABLE skills (
     cast_time DECIMAL(6,2) NOT NULL DEFAULT 0,
 
     mp_cost INT NOT NULL DEFAULT 0,
-    hit_count INT NOT NULL DEFAULT 1
+    hit_count INT NOT NULL DEFAULT 1,
 
     CHECK (power > 0),
     CHECK (power_growth >= 0),
@@ -477,12 +477,11 @@ CREATE TABLE map_nodes (
 CREATE TABLE npcs (
     id INT NOT NULL,
     name VARCHAR(100) NOT NULL,
-    sprite VARCHAR(100),
     description VARCHAR(255),
-    dialogue_id INT,
+    dialogue_id INT NOT NULL,
 
     PRIMARY KEY (id)
-);
+);  
 
 -- town_npcs
 -- associates npcs with town locations

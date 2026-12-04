@@ -13,6 +13,12 @@ require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/simulation/controller.php';
 require_once __DIR__ . '/includes/assets.php';
+require_once __DIR__ . '/includes/ui/game_header.php';
+require_once __DIR__ . '/includes/ui/settings_dialog.php';
+require_once __DIR__ . '/includes/ui/inventory_dialog.php';
+require_once __DIR__ . '/includes/ui/skills_dialog.php';
+require_once __DIR__ . '/includes/ui/player_status.php';
+require_once __DIR__ . '/includes/ui/character_dialog.php';
 
 requireLogin($conn);
 
@@ -26,8 +32,7 @@ if (!$character) {
     header('Location: character.php');
     exit();
 }
-//Get character and adventure
-$stats = getCharacterStats($conn, $character);
+
 
 $sql = "SELECT *
         FROM adventure_state
@@ -88,56 +93,14 @@ $csrf_token = $_SESSION['csrf_token'];
 <head>
     <meta charset="UTF-8">
     <title>Idle Adventure</title>
+    <link rel="stylesheet" href="css/settings.css">
+    <link rel="stylesheet" href="css/game.css">
     <link rel="stylesheet" href="css/adventure.css">
 </head>
 
 <body>
-
-    <h1>Idle Adventure v0.1.4</h1>
-
-    <a href="character.php">Character Selection</a>
-    <a href="world_map.php?character_id=<?php echo $character_id; ?>">World Map</a>
-    <a href="inventory.php?character_id=<?php echo $character_id; ?>">Inventory</a>
-    <a href="skills.php?character_id=<?php echo $character_id; ?>">Skills</a>
-    <h2><?php echo htmlspecialchars($character['name']); ?></h2>
-
-    <p>Class: <?php echo htmlspecialchars($character['class_name']); ?></p>
-
-    <p>Level: <span id="player-level"><?php echo $character['level']; ?></span></p>
-
-    <p>EXP: <span id="player-exp"><?php echo $character['exp']; ?></span></p>
-
-    <p>Gold: <span id="player-gold"><?php echo $character['gold']; ?></span></p>
-
-    <p>
-        HP:
-        <span id="player-hp"><?php echo $character['current_hp']; ?></span>
-        /
-        <span id="player-max-hp"><?php echo $stats['max_hp']; ?></span>
-    </p>
-    <progress id="player-hp-bar"
-          class="status-bar hp-bar"
-          value="<?php echo $character['current_hp']; ?>"
-          max="<?php echo $stats['max_hp']; ?>">
-    </progress>
-
-    <p>
-        MP:
-        <span id="player-mp"><?php echo $character['current_mp']; ?></span>
-        /
-        <span id="player-max-mp"><?php echo $stats['max_mp']; ?></span>
-    </p>
-    <progress id="player-mp-bar"
-          class="status-bar mp-bar"
-          value="<?php echo $character['current_mp']; ?>"
-          max="<?php echo max(1, $stats['max_mp']); ?>">
-    </progress>
-
-    <p>Attack: <span id="player-attack"><?php echo $stats['attack']; ?></span></p>
-
-    <p>Defense: <span id="player-defense"><?php echo $stats['defense']; ?></span></p>
-
-    <p>Speed: <span id="player-speed"><?php echo $stats['speed']; ?></span></p>
+<?php renderGameHeader($character, 'adventure'); ?>
+<?php renderPlayerStatus($conn, $character); ?>
 
     <hr>
     
@@ -163,35 +126,26 @@ $csrf_token = $_SESSION['csrf_token'];
 
         <form action="actions/start_adventure.php" method="POST">
 
-            <input type="hidden" name="character_id"
-                   value="<?php echo $character_id; ?>">
+        <input type="hidden" name="character_id"
+            value="<?php echo $character_id; ?>">
 
-            <input type="hidden" name="csrf_token"
-                   value="<?php echo $csrf_token; ?>">
+        <input type="hidden" name="csrf_token"
+            value="<?php echo $csrf_token; ?>">
 
-            <select name="zone_id">
+        <?php if ($selected_zone){ ?>
+            <p>
+                Hunting Field:
+                <?php echo htmlspecialchars($selected_zone['name']); ?>
+            </p>
+            <input type="hidden" name="zone_id"
+                value="<?php echo $selected_zone['id']; ?>">
 
-                <?php if ($selected_zone){ ?>
+            <input type="submit" value="Start Adventure">
+        <?php } else { ?>
 
-                    <p>
-                        Hunting Field:
-                        <?php echo htmlspecialchars($selected_zone['name']); ?>
-                    </p>
-
-                    <input type="hidden" name="zone_id"
-                        value="<?php echo $selected_zone['id']; ?>">
-
-                <?php } else { ?>
-
-                    <p>Please select a hunting field from the world map.</p>
-
-                <?php } ?>
-
-            </select>
-
-            <input type="submit" value="Start Adventure"
-       <?php if (!$selected_zone){ echo 'disabled'; } ?>>
-
+            <p>Please select a hunting field from the world map.</p>
+            <input type="submit" value="Start Adventure" disabled>
+        <?php } ?>
         </form>
 
     <?php } else { ?>
@@ -238,13 +192,16 @@ $csrf_token = $_SESSION['csrf_token'];
                 <div class="battle-enemy<?php echo $enemy['current_hp'] <= 0 ? ' defeated' : ''; ?>">
                     <img src="<?php echo htmlspecialchars(getAssetImage('monsters', $enemy['sprite'] ?? null)); ?>"
                         alt="<?php echo htmlspecialchars($enemy['name']); ?>"
-                        width="80">
-                    <p>
-                        <?php echo htmlspecialchars($enemy['name']); ?>
-                        #<?php echo $enemy['instance_id']; ?>
-                        HP: <?php echo $enemy['current_hp']; ?>
-                        / <?php echo $enemy['max_hp']; ?>
-                    </p>
+                        width="40">
+                        <p class="enemy-name">
+                            <?php echo htmlspecialchars($enemy['name']); ?>
+                            #<?php echo $enemy['instance_id']; ?>
+                        </p>
+
+                        <p class="enemy-hp">
+                            HP: <?php echo $enemy['current_hp']; ?>
+                            / <?php echo $enemy['max_hp']; ?>
+                        </p>
                     <progress class="hp-bar"
                         value="<?php echo $enemy['current_hp']; ?>"
                         max="<?php echo max(1, $enemy['max_hp']); ?>">
@@ -326,9 +283,15 @@ $csrf_token = $_SESSION['csrf_token'];
         </ul>
 
     </section>
+
+
+    <?php renderCharacterDialog($conn, $character); ?>
+    <?php renderInventoryDialog($conn, $character); ?>
+    <?php renderSkillsDialog($conn, $character, $csrf_token); ?>
+    <?php renderSettingsDialog($conn, $character, $csrf_token); ?>
+    <script src="js/game.js"></script>
+    <script src="js/settings.js"></script>    
     <script src="js/adventure.js"></script>
-
-
 </body>
 
 </html>

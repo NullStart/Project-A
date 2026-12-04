@@ -307,58 +307,9 @@ hr {
     padding: 4px 8px;
 }
 
-/* popup windows */
-
-.game-dialog {
-    box-sizing: border-box;
-    width: 500px;
-    max-width: calc(100% - 32px);
-    max-height: 80vh;
-    padding: 20px;
-    border: 1px solid #999999;
-    overflow-y: auto;
-}
-
-.game-dialog::backdrop {
-    background-color: rgba(0, 0, 0, 0.2);
-}
-
-.dialog-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #cccccc;
-}
-
-.dialog-header h2 {
-    margin: 0;
-}
-
-.dialog-content {
-    padding: 16px 0;
-}
-
-.dialog-options {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-}
-
-.dialog-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    margin-top: 12px;
-}
 
 /* shop window */
 
-.shop-dialog {
-    width: 800px;
-}
 
 .shop-table {
     width: 100%;
@@ -437,11 +388,6 @@ hr {
 }
 
 /* job advancement window */
-
-.job-dialog {
-    width: 600px;
-}
-
 .job-options {
     display: flex;
     flex-direction: column;

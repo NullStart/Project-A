@@ -93,7 +93,7 @@ try {
 
     mysqli_close($conn);
 
-    header('Location: ../settings.php?character_id=' . $character_id . '&saved=1');
+    header('Location: ../world_map.php?character_id=' . $character_id . '&dialog=settings&saved=1');
     exit();
 
 } catch (Throwable $e){
@@ -107,7 +107,7 @@ try {
 
     echo htmlspecialchars($e instanceof DomainException ? $e->getMessage() : 'Unable to save settings.');
 
-    echo '<p><a href="../settings.php?character_id=' . $character_id . '">Go Back</a></p>';
+    echo '<p><a href="../world_map.php?character_id=' . $character_id . '&dialog=settings">Go Back</a></p>';
 }
 
 mysqli_close($conn);

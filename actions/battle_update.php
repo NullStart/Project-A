@@ -12,7 +12,7 @@ require_once __DIR__ . '/../includes/db.php';
 require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/assets.php';
 require_once __DIR__ . '/../simulation/controller.php';
-
+require_once __DIR__ . '/../includes/inventory.php';
 function sendBattleResponse($data, $status_code = 200){
     http_response_code($status_code);
     echo json_encode($data, JSON_THROW_ON_ERROR);
@@ -75,6 +75,8 @@ try {
     // retrieve updated character data
     $character = getCharacter($conn, $character_id, $user_id);
     $stats = getCharacterStats($conn, $character);
+    $items = getInventoryItems($conn, $character_id);
+    $potions = getPotionQuantities($items);
 
     // retrieve saved adventure state
     $sql = "SELECT *
@@ -122,6 +124,7 @@ try {
             'name' => $character['name'],
             'level' => $character['level'],
             'exp' => $character['exp'],
+            'sp' => $character['sp'],
             'gold' => $character['gold'],
             'current_hp' => $character['current_hp'],
             'max_hp' => $stats['max_hp'],
@@ -131,7 +134,8 @@ try {
             'defense' => $stats['defense'],
             'speed' => $stats['speed']
         ],
-
+        'inventory' => $items,
+        'potions' => $potions,
         'enemies' => $enemies,
         'skill_queue' => getSkillQueueDisplay($state['player'] ?? [], $state['current_time'] ?? 0, ($adventure['status'] ?? 'idle') === 'active'),
 

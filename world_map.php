@@ -12,8 +12,19 @@ require_once __DIR__ . '/includes/assets.php';
 require_once __DIR__ . '/includes/npc.php';
 require_once __DIR__ . '/includes/ui/npc_dialog.php';
 
+require_once __DIR__ . '/includes/ui/game_header.php';
+require_once __DIR__ . '/includes/ui/game_dialog.php';
+require_once __DIR__ . '/includes/ui/character_dialog.php';
+require_once __DIR__ . '/includes/ui/settings_dialog.php';
+require_once __DIR__ . '/includes/ui/inventory_dialog.php';
+require_once __DIR__ . '/includes/ui/skills_dialog.php';
+require_once __DIR__ . '/includes/ui/player_status.php';
+
 requireLogin($conn);
 $user_id = getUserId();
+if (empty($_SESSION['csrf_token'])){
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
 $csrf_token = $_SESSION['csrf_token'];
 $character_id = filter_input(INPUT_GET, 'character_id', FILTER_VALIDATE_INT);
 $world_map_id = filter_input(INPUT_GET, 'world_map_id', FILTER_VALIDATE_INT) ?? 1;
@@ -98,45 +109,54 @@ $can_enter = $is_field && !empty($monsters);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>World Map - Idle Adventure</title>
+    <title>World Map - Idle Adventure</title>  
+    <link rel="stylesheet" href="css/game.css">
     <link rel="stylesheet" href="css/world_map.css">
+    <link rel="stylesheet" href="css/settings.css">
+    
 </head>
 <body>
-    <h1>World Map</h1>
-    <nav>
-        <a href="character.php">Character Selection</a>
-        <a href="adventure.php?character_id=<?php echo $character_id; ?>">Adventure</a>
-        <a href="inventory.php?character_id=<?php echo $character_id; ?>">Inventory</a>
-        <a href="skills.php?character_id=<?php echo $character_id; ?>">Skills</a>
-        <a href="settings.php?character_id=<?php echo $character_id; ?>">Settings</a>
-    </nav>
-    <hr>
+    <?php renderGameHeader($character, 'world_map'); ?>
+
+<div class="map-header">
 
     <div class="map-information">
-        <div class="map-information-left">
-            <h2><?php echo htmlspecialchars($world_map['name']); ?></h2>
-            <p><?php echo htmlspecialchars($world_map['description'] ?? ''); ?></p>
-            <div class="map-legend">
-                <span class="legend-dot town-node"></span> Town
-                <span class="legend-dot field-node"></span> Hunting Field
-            </div>
+
+        <h2><?php echo htmlspecialchars($world_map['name']); ?></h2>
+
+        <p>
+            <?php echo htmlspecialchars($world_map['description'] ?? ''); ?>
+        </p>
+
+        <div class="map-legend">
+
+            <span class="legend-dot town-node"></span>
+            Town
+
+            <span class="legend-dot field-node"></span>
+            Hunting Field
+
         </div>
-        <div class="map-information-right">
-            <p>Character: <?php echo htmlspecialchars($character['name']); ?> | Level: <?php echo $character['level']; ?></p>
-            <form method="GET" action="world_map.php">
-                <input type="hidden" name="character_id" value="<?php echo $character_id; ?>">
-                <label for="world-map">Select World Map:</label>
-                <select name="world_map_id" id="world-map">
-                    <?php foreach ($world_maps as $map){ ?>
-                        <option value="<?php echo $map['id']; ?>" <?php if ($map['id'] == $world_map_id){ echo 'selected'; } ?>>
-                            <?php echo htmlspecialchars($map['name']); ?>
-                        </option>
-                    <?php } ?>
-                </select>
-                <button type="submit">View Map</button>
-            </form>
-        </div>
+
     </div>
+
+    <div class="map-character-status">
+        <?php renderPlayerStatus($conn, $character); ?>
+        <form method="GET" action="world_map.php">
+            <input type="hidden" name="character_id" value="<?php echo $character_id; ?>">
+            <label for="world-map">World Map:</label>
+            <select name="world_map_id" id="world-map">
+                <?php foreach ($world_maps as $map){ ?>
+                    <option value="<?php echo $map['id']; ?>"
+                        <?php if ($map['id'] == $world_map_id){ echo 'selected'; } ?>>
+                        <?php echo htmlspecialchars($map['name']); ?>
+                    </option>
+                <?php } ?>
+            </select>
+            <button type="submit">View Map</button>
+        </form>
+    </div>
+</div>
 
     <div class="world-map-layout">
         <div class="world-map-container">
@@ -268,6 +288,12 @@ $can_enter = $is_field && !empty($monsters);
         <?php } ?>
 
         <script src="js/world_map.js"></script>
+    <?php renderCharacterDialog($conn, $character); ?>
+    <?php renderInventoryDialog($conn, $character); ?>
+    <?php renderSkillsDialog($conn, $character, $csrf_token); ?>
+    <?php renderSettingsDialog($conn, $character, $csrf_token); ?>
+    <script src="js/game.js"></script>
+    <script src="js/settings.js"></script>
 
     </body>
 </html>

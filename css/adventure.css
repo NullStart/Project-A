@@ -1,28 +1,50 @@
-/* basic adventure layout */
+/**
+ * provides compact layouts for the adventure interface.
+ * displays player resources, skill slots, enemies,
+ * combat logs, and offline settlement information.
+ */
 
-body {
-    margin: 24px;
-    font-family: Arial, sans-serif;
-    line-height: 1.5;
+/* player information */
+
+.battle-player {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 32px;
+    margin: 12px 0;
 }
 
-h2 {
-    margin-top: 24px;
-    margin-bottom: 12px;
+.player-information {
+    min-width: 240px;
 }
 
-hr {
-    margin: 20px 0;
+.player-information h2 {
+    margin: 0 0 8px;
 }
 
-/* player status bars */
+.player-information p {
+    margin: 4px 0;
+    font-size: 14px;
+}
+
+.player-resources {
+    width: 280px;
+    max-width: 100%;
+}
+
+.resource-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+}
+
+/* resource bars */
 
 .status-bar {
     display: block;
-    width: 240px;
-    max-width: 100%;
-    height: 18px;
-    margin: 4px 0 12px;
+    width: 100%;
+    height: 12px;
+    margin: 4px 0 8px;
 }
 
 .hp-bar {
@@ -33,34 +55,107 @@ hr {
     accent-color: #2980b9;
 }
 
+/* adventure sections */
+
+body > h2 {
+    font-size: 20px;
+    margin: 16px 0 8px;
+}
+
+body > p {
+    margin: 8px 0;
+    font-size: 14px;
+}
+
+body > hr {
+    margin: 12px 0;
+}
+
+/* combat skill queue */
+
+.combat-skill-queue {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    max-width: 560px;
+}
+
+.combat-skill-slot {
+    box-sizing: border-box;
+    min-height: 80px;
+    padding: 6px;
+    border: 1px solid #aaaaaa;
+    text-align: center;
+    font-size: 12px;
+}
+
+.combat-skill-slot p {
+    margin: 2px 0;
+}
+
+.combat-skill-slot img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.next-skill {
+    outline: 2px solid #555555;
+}
+
+#player-casting {
+    font-size: 13px;
+    margin: 4px 0;
+}
+
+#player-casting:empty {
+    display: none;
+}
+
 /* battle enemies */
 
 #battle-enemies {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin: 16px 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 8px;
+    max-width: 1000px;
+    margin: 8px 0;
+}
+
+#battle-enemies > p {
+    grid-column: 1 / -1;
+    margin: 4px 0;
 }
 
 .battle-enemy {
-    width: 180px;
-    padding: 12px;
-    border: 1px solid #ccc;
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid #cccccc;
     text-align: center;
+    font-size: 12px;
 }
 
 .battle-enemy img {
-    width: 80px;
-    height: 80px;
+    width: 40px;
+    height: 40px;
     object-fit: contain;
 }
 
 .battle-enemy p {
-    margin: 6px 0;
+    margin: 3px 0;
+    overflow-wrap: anywhere;
+}
+
+.enemy-name {
+    font-weight: bold;
 }
 
 .battle-enemy progress {
+    display: block;
     width: 100%;
+    height: 10px;
+    margin: 4px 0;
 }
 
 .battle-enemy.defeated {
@@ -70,15 +165,16 @@ hr {
 /* battle log */
 
 #battle-log {
-    height: 300px;
+    box-sizing: border-box;
+    height: 180px;
     overflow-y: auto;
-    border: 1px solid #ccc;
-    padding: 12px;
-    font-size: 14px;
+    border: 1px solid #cccccc;
+    padding: 10px;
+    font-size: 12px;
 }
 
 #battle-log p {
-    margin: 4px 0;
+    margin: 3px 0;
 }
 
 .log-monster_attack,
@@ -87,7 +183,8 @@ hr {
 }
 
 .log-reward,
-.log-victory {
+.log-victory,
+.log-potion {
     color: #228b22;
 }
 
@@ -95,10 +192,7 @@ hr {
     color: #2458a6;
 }
 
-.log-level_up {
-    font-weight: bold;
-}
-
+.log-level_up,
 .log-encounter,
 .log-statistical_summary {
     font-weight: bold;
@@ -107,15 +201,39 @@ hr {
 /* settlement summary */
 
 #settlement-summary {
-    margin-top: 20px;
+    margin-top: 12px;
+}
+
+#settlement-summary p {
+    margin: 4px 0;
+    font-size: 13px;
 }
 
 #battle-update-status {
-    font-size: 13px;
+    font-size: 12px;
+    color: #666666;
 }
-/* four combat skill slots */
-.combat-skill-queue { display: flex; flex-wrap: wrap; gap: 12px; }
-.combat-skill-slot { width: 145px; min-height: 110px; padding: 8px; border: 1px solid #aaa; text-align: center; }
-.combat-skill-slot p { margin: 4px 0; }
-.combat-skill-slot img { width: 40px; height: 40px; object-fit: contain; }
-.next-skill { outline: 2px solid #555; }
+
+/* responsive battle layout */
+
+@media (max-width: 600px) {
+    .battle-player {
+        gap: 12px;
+    }
+
+    .player-information {
+        min-width: 0;
+    }
+
+    .player-resources {
+        width: 100%;
+    }
+
+    .combat-skill-queue {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #battle-enemies {
+        grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    }
+}

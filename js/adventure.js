@@ -12,12 +12,17 @@ let updateTimer = null;
 let updating = false;
 let stopped = false;
 
-// update a text element
+// update page and dialog text elements
 function setText(id, value){
     const element = document.getElementById(id);
+    const dialog_element = document.getElementById('dialog-' + id);
 
     if (element){
         element.textContent = value;
+    }
+
+    if (dialog_element){
+        dialog_element.textContent = value;
     }
 }
 
@@ -45,6 +50,8 @@ async function updateBattle(){
         }
 
         updatePlayer(data.player);
+        updateInventory(data.inventory);
+        updatePotionQuantities(data.potions);
         updateSkillQueue(data.skill_queue);
         updateEnemies(data.enemies, data.status);
         updateBattleLogs(data.logs);
@@ -83,6 +90,9 @@ function updatePlayer(player){
     setText('player-level', player.level);
     setText('player-exp', player.exp);
     setText('player-gold', player.gold);
+    setText('inventory-player-gold', player.gold);
+    setText('player-sp', player.sp);
+    setText('skills-player-sp', player.sp);
 
     setText('player-hp', player.current_hp);
     setText('player-max-hp', player.max_hp);
@@ -98,6 +108,7 @@ function updatePlayer(player){
 }
 
 // update current encounter
+// update current encounter
 function updateEnemies(enemies, status){
     const container = document.getElementById('battle-enemies');
 
@@ -111,7 +122,6 @@ function updateEnemies(enemies, status){
             : 'No active battle.';
 
         container.appendChild(message);
-
         return;
     }
 
@@ -119,38 +129,47 @@ function updateEnemies(enemies, status){
         const element = document.createElement('div');
         element.className = 'battle-enemy';
 
+        if (enemy.current_hp <= 0){
+            element.classList.add('defeated');
+        }
+
         const image = document.createElement('img');
 
         image.src = enemy.sprite;
         image.alt = enemy.name;
-        image.width = 80;
+        image.width = 40;
+
+        const name = document.createElement('p');
+        name.className = 'enemy-name';
+        name.textContent = `${enemy.name} #${enemy.id}`;
 
         const info = document.createElement('p');
-
-        info.textContent = `${enemy.name} #${enemy.id} HP: ${enemy.current_hp} / ${enemy.max_hp}`;
-
-        if (enemy.current_hp <= 0){
-            element.classList.add('defeated');
-        }
+        info.className = 'enemy-hp';
+        info.textContent = `HP: ${enemy.current_hp} / ${enemy.max_hp}`;
 
         const hpBar = document.createElement('progress');
 
         hpBar.className = 'hp-bar';
         hpBar.max = Math.max(1, enemy.max_hp);
         hpBar.value = enemy.current_hp;
-        
-        element.appendChild(image);
-        element.appendChild(info);
-        element.appendChild(hpBar);
+
         const mana = document.createElement('p');
         mana.textContent = `MP: ${enemy.current_mp} / ${enemy.max_mp}`;
+
+        element.appendChild(image);
+        element.appendChild(name);
+        element.appendChild(info);
+        element.appendChild(hpBar);
         element.appendChild(mana);
+
         if (enemy.casting){
             const casting = document.createElement('p');
+
             casting.textContent = `Casting: ${enemy.casting}`;
+
             element.appendChild(casting);
         }
-        
+
         container.appendChild(element);
     }
 }
@@ -277,4 +296,77 @@ function updateSkillQueue(queue){
         container.appendChild(box);
     }
     setText('player-casting', queue.casting ? `Casting: ${queue.casting}` : '');
+}
+/**
+ * refreshes stackable inventory items after combat settlement.
+ * updates existing quantities and displays newly acquired items
+ * without reloading the adventure page.
+ */
+
+let previousInventory = null;
+
+function updateInventory(items){
+    const container = document.getElementById('inventory-items');
+
+    if (!container || !Array.isArray(items)){
+        return;
+    }
+
+    const currentInventory = JSON.stringify(items);
+
+    if (currentInventory === previousInventory){
+        return;
+    }
+
+    previousInventory = currentInventory;
+
+    container.replaceChildren();
+
+    if (items.length === 0){
+        const message = document.createElement('p');
+
+        message.className = 'inventory-empty';
+        message.textContent = 'No items available.';
+
+        container.appendChild(message);
+        return;
+    }
+
+    for (const item of items){
+        const element = document.createElement('div');
+
+        element.className = 'inventory-item';
+        element.title = item.description || '';
+
+        const image = document.createElement('img');
+
+        image.src = item.image;
+        image.alt = item.name;
+
+        const name = document.createElement('span');
+
+        name.className = 'inventory-item-name';
+        name.textContent = item.name;
+
+        const quantity = document.createElement('span');
+
+        quantity.className = 'inventory-quantity';
+        quantity.textContent = 'x' + item.quantity;
+
+        element.appendChild(image);
+        element.appendChild(name);
+        element.appendChild(quantity);
+
+        container.appendChild(element);
+    }
+}
+
+// update available potion quantities
+function updatePotionQuantities(potions){
+    if (!potions){
+        return;
+    }
+
+    setText('player-hp-potions', potions.hp);
+    setText('player-mp-potions', potions.mp);
 }

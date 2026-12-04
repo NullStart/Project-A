@@ -116,7 +116,7 @@ try {
 
     mysqli_close($conn);
 
-    header('Location: ../skills.php?character_id=' . $character_id . '&saved=1');
+    header('Location: ../world_map.php?character_id=' . $character_id . '&dialog=skills&saved=1');
     exit();
 
 } catch (DomainException $e){

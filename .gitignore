@@ -26,3 +26,6 @@
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# database backups
+/backup_*.sql
